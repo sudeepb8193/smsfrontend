@@ -75,7 +75,7 @@ export const MediaUpload = ({
       const newUrl = res?.url || res?.fileUrl;
 
       if (newUrl) {
-        onChange?.(newUrl, res);
+        onChange?.(newUrl, { ...res, file });
         toast.success(
           isDev
             ? 'Image uploaded (Local Picsum photo applied)'

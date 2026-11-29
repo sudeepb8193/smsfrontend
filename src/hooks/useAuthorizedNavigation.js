@@ -20,6 +20,7 @@ const STATIC_ROUTE_TITLES = [
   { prefix: '/attendance', title: 'Staff Attendance', subtitle: 'Daily check-ins, kiosk & approvals' },
   { prefix: '/leave/my-leave', title: 'My Leave', subtitle: 'Leave balance & time-off requests' },
   { prefix: '/leave', title: 'Staff Leave', subtitle: 'Leave policies, calendar & approvals' },
+  { prefix: '/services/categories', title: 'Service Categories', subtitle: 'Hierarchy, branch availability & portal media' },
   { prefix: '/audit', title: 'Audit Logs', subtitle: 'Security & operational trail' },
   { prefix: '/customers', title: 'Customers Management', subtitle: 'Client profiles & visit history' },
   { prefix: '/appointments', title: 'Appointment Booking', subtitle: 'Live calendar & booking queue' },

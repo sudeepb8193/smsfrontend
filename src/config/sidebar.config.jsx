@@ -97,6 +97,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'staff_leave.view',
     path: '/leave',
   },
+  // Service Category Management (Module 10)
+  {
+    id: 'service-categories',
+    label: 'Service Categories',
+    icon: Scissors,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'MARKETING_MANAGER'],
+    requiredPermission: 'service_categories.view',
+    path: '/services/categories',
+  },
   // Service Staff dedicated navigation modules
   {
     id: 'my-profile',
