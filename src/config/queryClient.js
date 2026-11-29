@@ -61,6 +61,29 @@ export const queryKeys = {
     detail: (orgId) => [...queryKeys.organisations.details(), orgId],
     marketplace: () => [...queryKeys.organisations.all, 'marketplace'],
   },
+  serviceCategories: {
+    all: ['serviceCategories'],
+    tree: (orgId, branchId, params) => [
+      ...queryKeys.serviceCategories.all,
+      'tree',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+      params || {},
+    ],
+    detail: (orgId, categoryId) => [
+      ...queryKeys.serviceCategories.all,
+      'detail',
+      orgId || 'no-org',
+      categoryId,
+    ],
+    branchSettings: (orgId, categoryId, branchId) => [
+      ...queryKeys.serviceCategories.all,
+      'branchSettings',
+      orgId || 'no-org',
+      categoryId,
+      branchId,
+    ],
+  },
   roles: {
     all: ['roles'],
     lists: () => [...queryKeys.roles.all, 'list'],
