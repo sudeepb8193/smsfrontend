@@ -21,7 +21,7 @@ function StaffIndexRedirect() {
     '';
   const normRole = String(rawRole).toUpperCase().replace(/[\s_-]+/g, '_');
   const allRoles = (user?.roles || []).map((r) => String(r).toUpperCase().replace(/[\s_-]+/g, '_'));
-  const isManagement = ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'].some(
+  const isManagement = ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'].some(
     (m) => normRole === m || allRoles.includes(m),
   );
   const isServiceStaff =
@@ -52,7 +52,6 @@ export const StaffRoutes = (
             'SERVICE_STAFF',
             'STAFF',
             'OWNER',
-            'SUPER_ADMIN',
             'BRANCH_MANAGER',
             'ACCOUNTANT',
             'FRONT_DESK',
@@ -72,7 +71,6 @@ export const StaffRoutes = (
           resourceName="Staff Management"
           allowedRoles={[
             'OWNER',
-            'SUPER_ADMIN',
             'BRANCH_MANAGER',
             'ACCOUNTANT',
             'FRONT_DESK',
@@ -92,7 +90,7 @@ export const StaffRoutes = (
         <RoleGuard
           requiredPermission="staff.create"
           resourceName="Add Staff"
-          allowedRoles={['OWNER', 'SUPER_ADMIN', 'BRANCH_MANAGER']}
+          allowedRoles={['OWNER', 'BRANCH_MANAGER']}
         />
       }
     >
@@ -105,7 +103,7 @@ export const StaffRoutes = (
         <RoleGuard
           requiredPermission="users.view"
           resourceName="User Management"
-          allowedRoles={['OWNER', 'SUPER_ADMIN', 'BRANCH_MANAGER']}
+          allowedRoles={['OWNER', 'BRANCH_MANAGER']}
         />
       }
     >

@@ -15,6 +15,7 @@ import { AttendanceRoutes } from './AttendanceRoutes';
 import { LeaveRoutes } from './LeaveRoutes';
 import { AcceptInvitePage } from '../features/user/pages/AcceptInvitePage';
 import { UserManagementPage } from '../features/user/pages/UserManagementPage';
+import { UserDetailsPage } from '../features/user/pages/UserDetailsPage';
 import DashboardLayout from '../components/layout/DashboardLayout/DashboardLayout';
 import Dashboard from '../pages/Dashboard';
 import NotFound from '../pages/NotFound';
@@ -38,6 +39,7 @@ export const AppRoutes = () => {
           {/* User Management Route (Super Admin, Owner, Branch Manager only) */}
           <Route element={<RoleGuard requiredPermission="users.view" resourceName="User Management" allowedRoles={['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER']} />}>
             <Route path="/users" element={<UserManagementPage />} />
+            <Route path="/users/:id" element={<UserDetailsPage />} />
           </Route>
 
           {/* Sub-Routes */}

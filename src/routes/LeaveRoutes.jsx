@@ -12,7 +12,6 @@ export const LeaveRoutes = (
           requiredPermission="staff_leave.view"
           resourceName="Staff Leave Management"
           allowedRoles={[
-            'SUPER_ADMIN',
             'OWNER',
             'BRANCH_MANAGER',
             'ACCOUNTANT',

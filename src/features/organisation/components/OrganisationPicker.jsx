@@ -35,9 +35,8 @@ export const OrganisationPicker = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!isSuperAdmin) {
-    return null;
-  }
+  // Super Admin manages organizations from /super-admin/organisations, not a topbar context switcher
+  return null;
 
   const filtered = organisations.filter(
     (org) =>

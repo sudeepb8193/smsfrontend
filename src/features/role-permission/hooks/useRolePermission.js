@@ -40,6 +40,21 @@ export const useRoleList = ({ isSuperAdminView = false, selectedOrgId = null } =
     return rolesRes?.items || (Array.isArray(rolesRes) ? rolesRes : []);
   }, [rolesRes]);
 
+  // Imperative updater for roles query cache
+  const setRoles = useCallback(
+    (updater) => {
+      queryClient.setQueryData(
+        queryKeys.roles.list(selectedOrgId, { search: debouncedRoleSearch }),
+        (old) => {
+          const currentItems = old?.items || (Array.isArray(old) ? old : []);
+          const updatedItems = typeof updater === 'function' ? updater(currentItems) : updater;
+          return Array.isArray(old) ? updatedItems : { ...old, items: updatedItems };
+        }
+      );
+    },
+    [selectedOrgId, debouncedRoleSearch]
+  );
+
   const { data: matrixTemplateRes } = useQuery({
     queryKey: queryKeys.roles.matrix(),
     queryFn: () => rolePermissionApi.getMatrixTemplate(),

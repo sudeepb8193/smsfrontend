@@ -5,6 +5,7 @@ import UnderlineTabs from '../../../components/shared/UnderlineTabs';
 import Loader from '../../../components/shared/Loader';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePermission } from '../../../hooks/usePermission';
+import { useTheme } from '../../../hooks/useTheme';
 import { useOrganisation } from '../../organisation/context/OrganisationContext';
 import { useBranch } from '../../branch/hooks/useBranch';
 import { fetchStaffList } from '../../staff/api/staffApi';
@@ -45,6 +46,8 @@ import { exportMonthlySummaryCsv, recalculateMonthlySummary, approveAllClean } f
 export const StaffAttendanceWorkspacePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
+  const { layoutTheme } = useTheme();
+  const isModern = layoutTheme === 'modern-floating';
   const permission = usePermission();
   const {
     can,
@@ -344,9 +347,19 @@ export const StaffAttendanceWorkspacePage = () => {
     'Branch';
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--border-color)]">
+    <div className="space-y-3.5 pb-8">
+      {/* Dynamic RBAC Navigation Tabs (Fixed / Sticky directly under Topbar, 0 Gap) */}
+      <div className="sticky top-0 z-30 -mx-3.5 sm:-mx-4 lg:-mx-5 px-3.5 sm:px-4 lg:px-5 bg-[var(--mf-surface,var(--bg-surface))] border-b border-[var(--mf-border,var(--border-color))] shadow-2xs transition-colors">
+        <UnderlineTabs
+          tabs={availableTabs}
+          activeTab={activeTab}
+          onChange={handleTabChange}
+          showBorder={false}
+        />
+      </div>
+
+      {/* Header below tabs with comfortable breathing room */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 sm:pt-3.5 pb-1">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
             <Clock className="text-primary-500" size={26} />
@@ -357,13 +370,6 @@ export const StaffAttendanceWorkspacePage = () => {
           </p>
         </div>
       </div>
-
-      {/* Dynamic RBAC Navigation Tabs */}
-      <UnderlineTabs
-        tabs={availableTabs}
-        activeTab={activeTab}
-        onChange={handleTabChange}
-      />
 
       {/* Tab Panels */}
       <div>

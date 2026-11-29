@@ -37,7 +37,7 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed, isMobileOpen, onOp
 
   return (
     <>
-      <header className="h-16 px-6 bg-[var(--bg-surface)] border-b border-[var(--border-color)] flex items-center justify-between sticky top-0 z-20 select-none transition-colors duration-200">
+      <header className="h-16 px-6 bg-[var(--bg-surface)] border-b border-[var(--border-color)] flex items-center justify-between sticky top-0 z-40 select-none transition-colors duration-200">
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Sidebar Toggle Button */}
           <Tooltip content="Toggle Sidebar Navigation" position="bottom">
@@ -67,13 +67,8 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed, isMobileOpen, onOp
             </button>
           </Tooltip>
 
-          {/* Global Organization Picker for Super Admin */}
-          <div className="ml-1 sm:ml-2">
-            <OrganisationPicker />
-          </div>
-
-          {/* Persistent Branch Switcher (Owner and Super Admin only) */}
-          {(isOwner || isSuperAdmin) && (
+          {/* Persistent Branch Switcher (Tenant Owner only, excluded for Super Admin) */}
+          {!isSuperAdmin && isOwner && (
             <div className="ml-1 sm:ml-2">
               <BranchSwitcher />
             </div>

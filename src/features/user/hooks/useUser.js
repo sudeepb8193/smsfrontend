@@ -31,7 +31,7 @@ export const useUserManagement = () => {
 
   const effectiveOrgId = isSuperAdmin ? selectedOrganisation?.id : user?.organizationId;
   const effectiveOrgName = isSuperAdmin
-    ? selectedOrganisation?.name
+    ? ''
     : user?.organizationName || selectedOrganisation?.name || '';
 
   const currentRole = String(user?.role || user?.roleSlug || user?.roleName || '')
@@ -44,8 +44,8 @@ export const useUserManagement = () => {
   const canDeleteUser = isSuperAdmin || canDelete('users');
   const canManageRoles = isSuperAdmin || canEdit('roles') || canEdit('users');
 
-  // Layout View Mode ('split' | 'table')
-  const [viewMode, setViewMode] = useState('split');
+  // Layout View Mode ('grid' | 'table')
+  const [viewMode, setViewMode] = useState('grid');
 
   // Server-Side Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,7 +102,7 @@ export const useUserManagement = () => {
   } = useQuery({
     queryKey: queryKeys.users.list(effectiveOrgId, queryParams),
     queryFn: () => userService.getUsers(queryParams),
-    enabled: Boolean(!isSuperAdmin || effectiveOrgId),
+    enabled: true,
     staleTime: 45 * 1000,
     placeholderData: keepPreviousData,
   });
@@ -114,14 +114,13 @@ export const useUserManagement = () => {
     return [];
   }, [usersResponse]);
 
-  // Keep selected user synchronized with query data
+  // Keep selected user synchronized with query data if one is selected
   useEffect(() => {
-    if (users.length > 0) {
-      if (!selectedUser || !users.some((u) => u.id === selectedUser.id)) {
-        setSelectedUser(users[0]);
+    if (selectedUser && users.length > 0) {
+      const fresh = users.find((u) => u.id === selectedUser.id);
+      if (fresh) {
+        setSelectedUser(fresh);
       }
-    } else {
-      setSelectedUser(null);
     }
   }, [users]);
 
@@ -140,7 +139,7 @@ export const useUserManagement = () => {
   const { data: rolesResponse } = useQuery({
     queryKey: queryKeys.users.roles(effectiveOrgId),
     queryFn: () => userService.getAvailableRoles(effectiveOrgId),
-    enabled: Boolean(!isSuperAdmin || effectiveOrgId),
+    enabled: true,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -163,7 +162,7 @@ export const useUserManagement = () => {
           ? { organizationId: effectiveOrgId, limit: 10, sortBy: 'createdAt', sortOrder: 'asc' }
           : { limit: 10, sortBy: 'createdAt', sortOrder: 'asc' },
       ),
-    enabled: Boolean(!isSuperAdmin || effectiveOrgId),
+    enabled: true,
     staleTime: 5 * 60 * 1000,
   });
 

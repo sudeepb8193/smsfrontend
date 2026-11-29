@@ -23,7 +23,7 @@ export const UnderlineTabs = ({
             key={tab.id}
             type="button"
             onClick={() => onChange && onChange(tab.id)}
-            className={`relative flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap group ${
+            className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap group ${
               isActive
                 ? 'text-primary-500 font-bold'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 rounded-t-xl'
@@ -51,10 +51,10 @@ export const UnderlineTabs = ({
 
             {/* Center-Expanding Outward Underline Indicator (Half Left, Half Right) */}
             <span
-              className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-[2.5px] bg-primary-600 dark:bg-primary-400 rounded-full transition-all duration-300 ease-out origin-center ${
+              className={`absolute bottom-0 left-3.5 right-3.5 sm:left-4 sm:right-4 h-[1.5px] sm:h-[2px] bg-primary-600 dark:bg-primary-400 rounded-full transition-all duration-300 ease-out origin-center ${
                 isActive
-                  ? 'w-full scale-x-100 opacity-100'
-                  : 'w-full scale-x-0 opacity-0'
+                  ? 'scale-x-100 opacity-100'
+                  : 'scale-x-0 opacity-0'
               }`}
             />
           </button>

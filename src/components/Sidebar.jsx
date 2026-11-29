@@ -27,9 +27,28 @@ export const Sidebar = ({ currentModule: propsCurrentModule, activeSubtask: prop
   const displayName = !isSuperAdmin
     ? user?.organization?.name || user?.organizationName || 'SalonFlow Pro'
     : 'SalonFlow Pro';
-  const displayType = !isSuperAdmin
-    ? user?.organization?.businessType || user?.organizationType || 'ENTERPRISE PLATFORM'
-    : 'ENTERPRISE PLATFORM';
+  const formatBusinessType = (type) => {
+    if (!type) return '';
+    const mapping = {
+      salon: 'Salon',
+      spa: 'Spa',
+      unisex_salon: 'Unisex Salon',
+      barbershop: 'Barbershop',
+      wellness_center: 'Wellness Center',
+      other: 'Salon & Spa',
+    };
+    return (
+      mapping[type.toLowerCase()] ||
+      type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    );
+  };
+
+  const rawBusinessType = !isSuperAdmin
+    ? user?.organization?.businessType || user?.organizationType || user?.businessType || ''
+    : '';
+  const displayType = rawBusinessType
+    ? formatBusinessType(rawBusinessType)
+    : (!isSuperAdmin ? 'Salon & Spa' : 'Enterprise Platform');
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [expandedModules, setExpandedModules] = useState({

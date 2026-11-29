@@ -131,7 +131,7 @@ export const ModernFloatingNavbar = ({
 
   return (
     <>
-      <header className="h-[56px] shrink-0 px-3.5 sm:px-4 lg:px-5 flex items-center justify-between gap-2.5 sticky top-0 z-20 select-none bg-[var(--mf-surface)]/95 backdrop-blur-md border-b border-[var(--mf-border)] lg:rounded-tl-[26px]">
+      <header className="h-[56px] shrink-0 px-3.5 sm:px-4 lg:px-5 flex items-center justify-between gap-2.5 sticky top-0 z-40 select-none bg-[var(--mf-surface)]/95 backdrop-blur-md border-b border-[var(--mf-border)] lg:rounded-tl-[26px]">
         {/* Left: Mobile Menu Trigger, Sidebar Collapse, Go Back, Search Input */}
         <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-xl">
           <button
@@ -277,8 +277,7 @@ export const ModernFloatingNavbar = ({
         {/* Right: Tenant Context + Circular Tools with Equal Gap + Notification after Dark/Light + Avatar First Profile */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="hidden xl:flex items-center gap-2">
-            <OrganisationPicker />
-            {(isOwner || isSuperAdmin) && <BranchSwitcher />}
+            {!isSuperAdmin && isOwner && <BranchSwitcher />}
           </div>
 
           {/* Theme Customizer with Circle Background */}
@@ -363,11 +362,12 @@ export const ModernFloatingNavbar = ({
                   </div>
                 </div>
 
-                {/* Tenant Pickers for smaller viewports */}
-                <div className="xl:hidden px-2 py-2 space-y-2 border-b border-[var(--mf-border)] mb-1">
-                  <OrganisationPicker />
-                  {(isOwner || isSuperAdmin) && <BranchSwitcher />}
-                </div>
+                {/* Tenant Branch Switcher for smaller viewports */}
+                {!isSuperAdmin && isOwner && (
+                  <div className="xl:hidden px-2 py-2 space-y-2 border-b border-[var(--mf-border)] mb-1">
+                    <BranchSwitcher />
+                  </div>
+                )}
 
                 <div className="space-y-0.5">
                   <button

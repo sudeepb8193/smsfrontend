@@ -19,7 +19,7 @@ function SchedulingIndexRedirect() {
     String(r).toUpperCase().replace(/[\s_-]+/g, '_'),
   );
 
-  const isManagement = ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'].some(
+  const isManagement = ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'].some(
     (m) => normRole === m || allRoles.includes(m),
   );
 
@@ -45,7 +45,6 @@ export const SchedulingRoutes = (
           requiredPermission="staff_schedule.view"
           resourceName="Staff Scheduling"
           allowedRoles={[
-            'SUPER_ADMIN',
             'OWNER',
             'BRANCH_MANAGER',
             'FRONT_DESK',
@@ -68,7 +67,6 @@ export const SchedulingRoutes = (
             'SERVICE_STAFF',
             'STAFF',
             'OWNER',
-            'SUPER_ADMIN',
             'BRANCH_MANAGER',
             'ACCOUNTANT',
             'FRONT_DESK',
@@ -85,7 +83,7 @@ export const SchedulingRoutes = (
         <RoleGuard
           requiredPermission="staff_schedule.view"
           resourceName="Staff Scheduling Hub"
-          allowedRoles={['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'FRONT_DESK']}
+          allowedRoles={['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK']}
         />
       }
     >

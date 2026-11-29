@@ -6,6 +6,7 @@ import Skeleton from '../../../components/shared/Skeleton';
 import { Badge } from '../../../components/shared/Badge';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePermission } from '../../../hooks/usePermission';
+import { useTheme } from '../../../hooks/useTheme';
 import { useOrganisation } from '../../organisation/context/OrganisationContext';
 import { useBranch } from '../../branch/hooks/useBranch';
 import { fetchStaffList } from '../../staff/api/staffApi';
@@ -56,6 +57,8 @@ import { toast } from '../../../components/shared/Toast';
 export default function StaffLeaveWorkspacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
+  const { layoutTheme } = useTheme();
+  const isModern = layoutTheme === 'modern-floating';
   const permission = usePermission();
   const {
     can,
@@ -472,9 +475,19 @@ export default function StaffLeaveWorkspacePage() {
   }, [calendarQuery.data]);
 
   return (
-    <div className="space-y-6">
-      {/* Workspace Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-3.5 pb-8">
+      {/* Navigation Tabs directly below topbar (Fixed / Sticky directly under Topbar, 0 Gap) */}
+      <div className="sticky top-0 z-30 -mx-3.5 sm:-mx-4 lg:-mx-5 px-3.5 sm:px-4 lg:px-5 bg-[var(--mf-surface,var(--bg-surface))] border-b border-[var(--mf-border,var(--border-color))] shadow-2xs transition-colors">
+        <UnderlineTabs
+          tabs={availableTabs}
+          activeTab={activeTab}
+          onChange={handleTabChange}
+          showBorder={false}
+        />
+      </div>
+
+      {/* Workspace Header below tabs with comfortable breathing room */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-3 sm:pt-3.5">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">
@@ -503,15 +516,6 @@ export default function StaffLeaveWorkspacePage() {
             <span>{isServiceStaff ? 'Apply for Leave' : 'New Leave Request'}</span>
           </Button>
         </div>
-      </div>
-
-      {/* Navigation Tabs */}
-      <div className="border-b border-[var(--border-color)]">
-        <UnderlineTabs
-          tabs={availableTabs}
-          activeTab={activeTab}
-          onChange={handleTabChange}
-        />
       </div>
 
       {/* Tab Panels */}

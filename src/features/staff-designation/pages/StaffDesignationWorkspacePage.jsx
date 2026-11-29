@@ -282,11 +282,14 @@ export default function StaffDesignationWorkspacePage() {
       {/* 5-Tab Navigation Bar */}
       {availableTabs.length > 0 ? (
         <div>
-          <UnderlineTabs
-            tabs={availableTabs}
-            activeTab={activeTab}
-            onChange={handleTabChange}
-          />
+          <div className="sticky top-0 z-30 -mx-3.5 sm:-mx-4 lg:-mx-5 px-3.5 sm:px-4 lg:px-5 bg-[var(--mf-surface,var(--bg-surface))] border-b border-[var(--mf-border,var(--border-color))] shadow-2xs transition-colors">
+            <UnderlineTabs
+              tabs={availableTabs}
+              activeTab={activeTab}
+              onChange={handleTabChange}
+              showBorder={false}
+            />
+          </div>
 
           <div className="mt-6">
             {activeTab === 'designations' && canViewDesignations && (

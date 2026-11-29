@@ -62,8 +62,8 @@ export const BranchSwitcher = () => {
     toast.success(`Active context switched to ${branch.name}.`);
   };
 
-  // Branch switcher is strictly restricted to Owner and Super Admin
-  if (!user?.organizationId || (!isOwner && !isSuperAdmin)) return null;
+  // Branch switcher is strictly restricted to tenant Owner, NOT for platform Super Admin
+  if (isSuperAdmin || !user?.organizationId || !isOwner) return null;
 
   return (
     <div className="relative" ref={dropdownRef}>
