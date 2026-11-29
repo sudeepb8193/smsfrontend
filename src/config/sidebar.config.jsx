@@ -45,11 +45,6 @@ export const SIDEBAR_MODULE_CONFIG = [
     allowedRoles: ['SUPER_ADMIN'],
     requiredPermission: 'roles.view',
     path: '/super-admin/roles',
-    subtasks: [
-      { id: 'sa-role-catalog', label: 'Role Catalog & Scopes', path: '/super-admin/roles' },
-      { id: 'sa-perm-catalog', label: 'Permission Catalog', path: '/super-admin/permissions' },
-      { id: 'sa-staff-overrides', label: 'Staff Overrides', path: '/super-admin/staff-overrides' },
-    ],
   },
   {
     id: 'my-organisation',
@@ -63,7 +58,7 @@ export const SIDEBAR_MODULE_CONFIG = [
     id: 'branches',
     label: 'Branch Management',
     icon: Store,
-    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'branches.view',
     path: '/branches',
   },
@@ -71,7 +66,7 @@ export const SIDEBAR_MODULE_CONFIG = [
     id: 'staff',
     label: 'Staff Management',
     icon: UserCheck,
-    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'staff.view',
     path: '/staff',
   },
@@ -80,7 +75,7 @@ export const SIDEBAR_MODULE_CONFIG = [
     id: 'staff-scheduling',
     label: 'Staff Scheduling',
     icon: CalendarRange,
-    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'],
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'],
     requiredPermission: 'staff_schedule.view',
     path: '/scheduling',
   },
@@ -89,7 +84,7 @@ export const SIDEBAR_MODULE_CONFIG = [
     id: 'staff-attendance',
     label: 'Staff Attendance',
     icon: Clock,
-    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'staff_attendance.view',
     path: '/attendance',
   },
@@ -98,7 +93,7 @@ export const SIDEBAR_MODULE_CONFIG = [
     id: 'staff-leave',
     label: 'Staff Leave',
     icon: CalendarCheck,
-    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'staff_leave.view',
     path: '/leave',
   },
@@ -146,9 +141,22 @@ export const getAuthorizedNavModules = (userRole = 'SUPER_ADMIN', allUserRoles =
     ),
   ].filter(Boolean);
 
-  const effectiveRoles = roleList.length > 0 ? roleList : ['SUPER_ADMIN'];
+  const isSuperAdmin = roleList.includes('SUPER_ADMIN') || roleList.includes('SUPERADMIN');
+
+  // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
+  // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
+  if (isSuperAdmin) {
+    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles'];
+    return SIDEBAR_MODULE_CONFIG.filter((m) => superAdminPlatformModules.includes(m.id));
+  }
+
+  const effectiveRoles = roleList.length > 0 ? roleList : ['OWNER'];
 
   return SIDEBAR_MODULE_CONFIG.filter((module) => {
+    // Tenant users cannot see platform-level super admin modules
+    if (module.id === 'organisations' || module.id === 'super-admin-roles') {
+      return false;
+    }
     if (!module.allowedRoles || module.allowedRoles.length === 0) return true;
     return module.allowedRoles.some((allowedRole) => {
       const normAllowed = allowedRole.toUpperCase().replace(/[\s-]+/g, '_');

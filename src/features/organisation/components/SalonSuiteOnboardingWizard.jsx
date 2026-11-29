@@ -95,7 +95,7 @@ export default function SalonSuiteOnboardingWizard({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col font-sans selection:bg-primary-500/20 selection:text-primary-500">
+    <div className="min-h-screen bg-transparent text-[var(--text-primary)] flex flex-col font-sans selection:bg-primary-500/20 selection:text-primary-500">
       {/* Top Header Bar */}
       <header className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-[var(--border-color)]">
         <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Salon Suite</h1>

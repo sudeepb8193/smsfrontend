@@ -49,6 +49,14 @@ export const isSubtaskPathActive = (stPath, pathname, search = '') => {
 
 export const isModulePathActive = (mod, pathname, search = '') => {
   const fullPath = pathname + (search || '');
+  if (
+    mod.id === 'super-admin-roles' &&
+    (pathname.startsWith('/super-admin/roles') ||
+      pathname.startsWith('/super-admin/permissions') ||
+      pathname.startsWith('/super-admin/staff-overrides'))
+  ) {
+    return true;
+  }
   const isSubtaskActive = mod.subtasks?.some((st) =>
     isSubtaskPathActive(st.path, pathname, search),
   );
@@ -121,16 +129,15 @@ export const useAuthorizedNavigation = () => {
   const authorizedModules = useMemo(() => {
     return SIDEBAR_MODULE_CONFIG.filter((module) => {
       if (isSuperAdmin) {
-        if (module.id === 'organisations' || module.id === 'super-admin-roles') {
-          return isSuperAdmin;
-        }
-        if (module.id === 'my-organisation') {
-          return normUserRole === 'OWNER';
-        }
-        if (module.id.startsWith('my-') && module.id !== 'my-organisation') {
-          return false;
-        }
-        return true;
+        // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
+        // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
+        const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles'];
+        return superAdminPlatformModules.includes(module.id);
+      }
+
+      // Tenant users must never see platform-level super admin modules
+      if (module.id === 'organisations' || module.id === 'super-admin-roles') {
+        return false;
       }
 
       if (module.requiredPermission) {

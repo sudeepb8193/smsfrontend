@@ -194,9 +194,16 @@ export const AuthProvider = ({ children }) => {
     (Array.isArray(user?.roles) ? user.roles[0] : '') ||
     '';
 
+  const businessType = user?.organization?.businessType || user?.businessType || '';
+  const organizationName = user?.organization?.name || user?.organizationName || '';
+  const organizationLogo = user?.organization?.logoUrl || user?.organizationLogo || '';
+
   const value = {
     user,
     role,
+    businessType,
+    organizationName,
+    organizationLogo,
     accessToken,
     loading,
     isAuthenticated: !!accessToken && !!user,

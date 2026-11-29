@@ -7,6 +7,7 @@ import Loader from '../../../components/shared/Loader';
 import UnderlineTabs from '../../../components/shared/UnderlineTabs';
 import { useAuth } from '../../../hooks/useAuth';
 import { usePermission } from '../../../hooks/usePermission';
+import { useTheme } from '../../../hooks/useTheme';
 import { useOrganisation } from '../../organisation/context/OrganisationContext';
 import { useBranch } from '../../branch/hooks/useBranch';
 import { queryKeys } from '../../../config/queryClient';
@@ -98,6 +99,9 @@ const TAB_CONFIG = {
 export default function StaffSchedulingWorkspacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get('tab') || 'overview';
+
+  const { layoutTheme } = useTheme();
+  const isModern = layoutTheme === 'modern-floating';
 
   const { user } = useAuth();
   const { can } = usePermission();
@@ -479,9 +483,19 @@ export default function StaffSchedulingWorkspacePage() {
   const currentTabHeader = TAB_CONFIG[currentTab] || TAB_CONFIG.overview;
 
   return (
-    <div className="space-y-4 pb-8">
-      {/* Top Header matching exact UX from Image */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-3.5 pb-8">
+      {/* Primary Module Navigation Tabs (Fixed / Sticky directly under Topbar, 0 Gap) */}
+      <div className="sticky top-0 z-30 -mx-3.5 sm:-mx-4 lg:-mx-5 px-3.5 sm:px-4 lg:px-5 bg-[var(--mf-surface,var(--bg-surface))] border-b border-[var(--mf-border,var(--border-color))] shadow-2xs transition-colors">
+        <UnderlineTabs
+          tabs={tabs}
+          activeTab={currentTab}
+          onChange={handleTabChange}
+          showBorder={false}
+        />
+      </div>
+
+      {/* Header below tabs with comfortable breathing room */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-3 sm:pt-3.5">
         <div className="flex items-center gap-3">
           {/* Calendar Icon Badge matching Image */}
           <div className="w-10 h-10 rounded-2xl bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0 border border-primary-500/20 shadow-2xs">
@@ -541,16 +555,6 @@ export default function StaffSchedulingWorkspacePage() {
           </Button>
         </div>
       )}
-
-      {/* Clean Tabs Navigation directly under header */}
-      <div className="border-b border-[var(--border-color)] -mb-1">
-        <UnderlineTabs
-          tabs={tabs}
-          activeTab={currentTab}
-          onChange={handleTabChange}
-          showBorder={false}
-        />
-      </div>
 
       {/* Active Tab Content Panel */}
       <div>

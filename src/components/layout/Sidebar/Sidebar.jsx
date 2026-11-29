@@ -166,13 +166,19 @@ const SidebarModuleItem = ({
         <NavLink
           to={mod.path}
           onClick={onNavItemClick}
-          className={({ isActive }) =>
-            `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 ${
+          className={({ isActive: navActive }) => {
+            const isSuperAdminRolesActive =
+              mod.id === 'super-admin-roles' &&
+              (location.pathname.startsWith('/super-admin/roles') ||
+                location.pathname.startsWith('/super-admin/permissions') ||
+                location.pathname.startsWith('/super-admin/staff-overrides'));
+            const isActive = navActive || isSuperAdminRolesActive;
+            return `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 ${
               isActive
                 ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/25 font-bold'
                 : 'text-white/80 hover:bg-white/10 hover:text-white'
-            } ${isCollapsed ? 'justify-center px-0' : ''}`
-          }
+            } ${isCollapsed ? 'justify-center px-0' : ''}`;
+          }}
           title={isCollapsed ? mod.label : undefined}
         >
           <IconComponent size={20} className="shrink-0" />
@@ -335,23 +341,47 @@ export const Sidebar = ({
   const isSuperAdmin = normUserRole === 'SUPER_ADMIN' || normUserRole === 'SUPERADMIN';
   const isServiceStaff = normUserRole === 'SERVICE_STAFF' || normUserRole === 'STAFF';
 
-  const displayLogoUrl = null;
-  const displayName = 'SalonFlow Pro';
+  const formatBusinessType = (type) => {
+    if (!type) return '';
+    const mapping = {
+      salon: 'Salon',
+      spa: 'Spa',
+      unisex_salon: 'Unisex Salon',
+      barbershop: 'Barbershop',
+      wellness_center: 'Wellness Center',
+      other: 'Salon & Spa',
+    };
+    return (
+      mapping[type.toLowerCase()] ||
+      type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    );
+  };
+
+  const displayLogoUrl = !isSuperAdmin
+    ? user?.organization?.logoUrl || user?.organizationLogo || user?.logoUrl
+    : null;
+  const displayName = !isSuperAdmin
+    ? user?.organization?.name || user?.organizationName || 'SalonFlow Pro'
+    : 'SalonFlow Pro';
+
+  const rawBusinessType = !isSuperAdmin
+    ? user?.organization?.businessType || user?.businessType || ''
+    : '';
+  const displayBusinessType = rawBusinessType
+    ? formatBusinessType(rawBusinessType)
+    : (!isSuperAdmin ? 'Salon & Spa' : 'Enterprise Platform');
 
 
   const filteredModules = SIDEBAR_MODULE_CONFIG.filter((module) => {
-    // Super Admin and Owner have access to their respective dashboard sections
+    // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
+    // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
     if (isSuperAdmin) {
-      if (module.id === 'organisations' || module.id === 'super-admin-roles') {
-        return isSuperAdmin;
-      }
-      if (module.id === 'my-organisation') {
-        return normUserRole === 'OWNER';
-      }
-      if (module.id.startsWith('my-') && module.id !== 'my-organisation') {
-        return false;
-      }
-      return true;
+      const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles'];
+      return superAdminPlatformModules.includes(module.id);
+    }
+
+    if (module.id === 'organisations' || module.id === 'super-admin-roles') {
+      return false;
     }
 
     // 1. If module defines requiredPermission, verify user has that permission
@@ -389,9 +419,9 @@ export const Sidebar = ({
       >
         {/* Brand Header (Matches Navbar h-16 / 64px Height Exactly) */}
         <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between overflow-hidden shrink-0">
-          <Tooltip content={displayName} position="right">
+          <Tooltip content={`${displayName}${displayBusinessType ? ` • ${displayBusinessType}` : ''}`} position="right">
             <div className="flex items-center gap-3 overflow-hidden cursor-pointer">
-              <div className="w-9 h-9 min-w-[36px] rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center shadow-md overflow-hidden">
+              <div className="w-10 h-10 min-w-[40px] rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center shadow-md overflow-hidden shrink-0">
                 {displayLogoUrl ? (
                   <img
                     src={displayLogoUrl}
@@ -403,12 +433,12 @@ export const Sidebar = ({
                 )}
               </div>
               {!isCollapsed && (
-                <div className="overflow-hidden whitespace-nowrap">
-                  <h1 className="font-extrabold text-lg text-white tracking-tight truncate max-w-[170px]">
+                <div className="overflow-hidden whitespace-nowrap min-w-0">
+                  <h1 className="font-extrabold text-[15px] text-white tracking-tight truncate max-w-[170px] leading-tight">
                     {displayName}
                   </h1>
-                  <span className="text-[10px] text-primary-400 font-bold tracking-widest block uppercase truncate">
-                    ENTERPRISE
+                  <span className="text-[10px] text-primary-300 font-bold tracking-widest block uppercase truncate max-w-[170px] mt-0.5 leading-tight">
+                    {displayBusinessType}
                   </span>
                 </div>
               )}

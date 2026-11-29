@@ -1,4 +1,5 @@
 import React from 'react';
+import RolePermissionNavTabs from '../components/RolePermissionNavTabs';
 import StaffOverrideModal from '../components/StaffOverrideModal';
 import Button from '../../../components/shared/Button';
 import Badge from '../../../components/shared/Badge';
@@ -33,7 +34,9 @@ export const StaffOverridesPage = () => {
   } = useStaffOverrides();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5 pb-8">
+      <RolePermissionNavTabs />
+
       {/* Top Header */}
       <div>
         <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">

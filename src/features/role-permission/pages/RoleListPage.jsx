@@ -1,4 +1,5 @@
 import React from 'react';
+import RolePermissionNavTabs from '../components/RolePermissionNavTabs';
 import Button from '../../../components/shared/Button';
 import Badge from '../../../components/shared/Badge';
 import Toggle from '../../../components/shared/Toggle';
@@ -109,7 +110,9 @@ export const RoleListPage = ({ isSuperAdminView = false, selectedOrgId = null })
   } = useRoleList({ isSuperAdminView, selectedOrgId });
 
   return (
-    <div>
+    <div className="space-y-3.5 pb-8">
+      {isSuperAdminView && <RolePermissionNavTabs />}
+
       {/* Two-Section Master-Detail Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* ========================================================= */}

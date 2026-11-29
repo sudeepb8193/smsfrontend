@@ -499,16 +499,15 @@ export function StaffDetailsPage() {
         </div>
       </Card>
 
-      {/* Tabs Navigation */}
-      <Card padding="none">
-        <div className="px-6 pt-3">
-          <UnderlineTabs
-            tabs={tabs}
-            activeTab={activeTab}
-            onChange={handleTabChange}
-          />
-        </div>
-      </Card>
+      {/* Tabs Navigation (Fixed / Sticky at Top) */}
+      <div className="sticky top-0 z-30 -mx-3.5 sm:-mx-4 lg:-mx-5 px-3.5 sm:px-4 lg:px-5 bg-[var(--mf-surface,var(--bg-surface))] border-b border-[var(--mf-border,var(--border-color))] shadow-2xs transition-colors">
+        <UnderlineTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={handleTabChange}
+          showBorder={false}
+        />
+      </div>
 
       {/* Tab Panels */}
       <div>

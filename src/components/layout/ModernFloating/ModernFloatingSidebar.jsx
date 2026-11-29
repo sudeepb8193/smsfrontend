@@ -443,12 +443,34 @@ export const ModernFloatingSidebar = ({
     if (onCloseMobile) onCloseMobile();
   };
 
+  const formatBusinessType = (type) => {
+    if (!type) return '';
+    const mapping = {
+      salon: 'Salon',
+      spa: 'Spa',
+      unisex_salon: 'Unisex Salon',
+      barbershop: 'Barbershop',
+      wellness_center: 'Wellness Center',
+      other: 'Salon & Spa',
+    };
+    return (
+      mapping[type.toLowerCase()] ||
+      type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    );
+  };
+
   const displayLogoUrl = !isSuperAdmin
     ? user?.organization?.logoUrl || user?.organizationLogo || user?.logoUrl
     : null;
   const displayName = !isSuperAdmin
     ? user?.organization?.name || user?.organizationName || 'SalonFlow Pro'
     : 'SalonFlow Pro';
+  const rawBusinessType = !isSuperAdmin
+    ? user?.organization?.businessType || user?.businessType || ''
+    : '';
+  const displayBusinessType = rawBusinessType
+    ? formatBusinessType(rawBusinessType)
+    : (!isSuperAdmin ? 'Salon & Spa' : 'Enterprise Platform');
 
   return (
     <>
@@ -480,13 +502,13 @@ export const ModernFloatingSidebar = ({
       >
         {/* Brand Header */}
         <div
-          className={`h-[56px] flex items-center shrink-0 transition-all duration-200 ${
+          className={`h-[58px] flex items-center shrink-0 transition-all duration-200 ${
             isCollapsed ? 'pl-2 pr-0 justify-center' : 'pl-4 pr-3 justify-between'
           }`}
         >
-          <Tooltip content={displayName} position="right">
+          <Tooltip content={`${displayName}${displayBusinessType ? ` • ${displayBusinessType}` : ''}`} position="right">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-9 h-9 min-w-[36px] rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center overflow-hidden">
+              <div className="w-9 h-9 min-w-[36px] rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                 {displayLogoUrl ? (
                   <img
                     src={displayLogoUrl}
@@ -499,9 +521,12 @@ export const ModernFloatingSidebar = ({
               </div>
 
               {!isCollapsed && (
-                <div className="overflow-hidden whitespace-nowrap">
-                  <div className="font-bold text-[15.5px] text-white tracking-tight truncate max-w-[138px] leading-tight">
+                <div className="overflow-hidden whitespace-nowrap min-w-0">
+                  <div className="font-bold text-[14px] text-white tracking-tight truncate max-w-[155px] leading-tight">
                     {displayName}
+                  </div>
+                  <div className="text-[10px] text-white/75 font-semibold tracking-wider uppercase truncate max-w-[155px] mt-0.5 leading-tight">
+                    {displayBusinessType}
                   </div>
                 </div>
               )}

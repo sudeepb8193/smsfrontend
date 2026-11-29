@@ -14,7 +14,7 @@ export const BranchRoutes = (
         <RoleGuard
           requiredPermission="branches.view"
           resourceName="Branch Management"
-          allowedRoles={['OWNER', 'SUPER_ADMIN', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK']}
+          allowedRoles={['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK']}
         />
       }
     >
@@ -27,7 +27,7 @@ export const BranchRoutes = (
         <RoleGuard
           requiredPermission="branches.create"
           resourceName="Create Branch"
-          allowedRoles={['OWNER', 'SUPER_ADMIN']}
+          allowedRoles={['OWNER']}
         />
       }
     >
@@ -39,7 +39,7 @@ export const BranchRoutes = (
         <RoleGuard
           requiredPermission="branches.edit"
           resourceName="Edit Branch"
-          allowedRoles={['OWNER', 'SUPER_ADMIN', 'BRANCH_MANAGER']}
+          allowedRoles={['OWNER', 'BRANCH_MANAGER']}
         />
       }
     >

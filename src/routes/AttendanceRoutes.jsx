@@ -19,7 +19,7 @@ function AttendanceIndexRedirect() {
     String(r).toUpperCase().replace(/[\s_-]+/g, '_'),
   );
 
-  const isManagement = ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'].some(
+  const isManagement = ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'].some(
     (m) => normRole === m || allRoles.includes(m),
   );
 
@@ -46,7 +46,6 @@ export const AttendanceRoutes = (
           requiredPermission="staff_attendance.view"
           resourceName="Staff Attendance"
           allowedRoles={[
-            'SUPER_ADMIN',
             'OWNER',
             'BRANCH_MANAGER',
             'ACCOUNTANT',
@@ -67,7 +66,6 @@ export const AttendanceRoutes = (
         <RoleGuard
           resourceName="Attendance Kiosk"
           allowedRoles={[
-            'SUPER_ADMIN',
             'OWNER',
             'BRANCH_MANAGER',
             'FRONT_DESK',

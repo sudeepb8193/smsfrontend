@@ -1,4 +1,5 @@
 import React from 'react';
+import RolePermissionNavTabs from '../components/RolePermissionNavTabs';
 import Button from '../../../components/shared/Button';
 import Badge from '../../../components/shared/Badge';
 import CustomSelector from '../../../components/shared/CustomSelector';
@@ -41,7 +42,9 @@ export const PermissionCatalogPage = () => {
   } = usePermissionCatalog();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5 pb-8">
+      <RolePermissionNavTabs />
+
       {/* Action Bar Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
