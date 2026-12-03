@@ -39,6 +39,8 @@ export const useCategoryTree = ({
   });
 };
 
+export const useServiceCategories = useCategoryTree;
+
 export const useCategory = (id, { organizationId, enabled = true } = {}) => {
   return useQuery({
     queryKey: queryKeys.serviceCategories.detail(organizationId, id),

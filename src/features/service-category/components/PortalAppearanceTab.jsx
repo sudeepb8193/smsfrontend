@@ -322,15 +322,21 @@ export const PortalAppearanceTab = ({
             />
 
             <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
-                Thumbnail Alt Text (Accessibility & SEO)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  Thumbnail Alt Text (Accessibility & SEO)
+                </label>
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                  {thumbnailAlt.length}/150
+                </span>
+              </div>
               <Input
                 value={thumbnailAlt}
                 onChange={(e) => {
                   setThumbnailAlt(e.target.value);
                   setIsDirty(true);
                 }}
+                maxLength={150}
                 placeholder={`e.g. ${activeCategory?.name || 'Category'} treatments thumbnail`}
                 className="text-xs py-1.5"
               />
@@ -381,15 +387,21 @@ export const PortalAppearanceTab = ({
             />
 
             <div>
-              <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">
-                Banner Alt Text (Accessibility & SEO)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  Banner Alt Text (Accessibility & SEO)
+                </label>
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                  {bannerAlt.length}/150
+                </span>
+              </div>
               <Input
                 value={bannerAlt}
                 onChange={(e) => {
                   setBannerAlt(e.target.value);
                   setIsDirty(true);
                 }}
+                maxLength={150}
                 placeholder={`e.g. ${activeCategory?.name || 'Category'} promotional banner`}
                 className="text-xs py-1.5"
               />
