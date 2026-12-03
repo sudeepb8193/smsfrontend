@@ -73,6 +73,13 @@ export const apiClient = {
       headers['x-organization-id'] = activeOrgId;
     }
 
+    const activeBranchId =
+      (activeOrgId ? localStorage.getItem(`sms_active_branch_id_${activeOrgId}`) : null) ||
+      localStorage.getItem('sms_active_branch_id');
+    if (activeBranchId && !headers['x-branch-id']) {
+      headers['x-branch-id'] = activeBranchId;
+    }
+
     // Handle endpoints that already include /sms or are relative
     const cleanEndpoint = endpoint.startsWith('/sms/')
       ? endpoint.slice(4)

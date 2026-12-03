@@ -146,15 +146,21 @@ export const CategoryFormModal = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Name */}
         <div>
-          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-            Category Name <span className="text-rose-500">*</span>
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold text-[var(--text-secondary)]">
+              Category Name <span className="text-rose-500">*</span>
+            </label>
+            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              {name.length}/80
+            </span>
+          </div>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Hair Cutting, Skin Care, Manicure"
             required
             autoFocus
+            maxLength={80}
           />
         </div>
 
@@ -164,7 +170,10 @@ export const CategoryFormModal = ({
             <label className="text-xs font-semibold text-[var(--text-secondary)]">
               URL-Safe Slug <span className="text-rose-500">*</span>
             </label>
-            <div className="flex items-center gap-1.5 text-[11px]">
+            <div className="flex items-center gap-2 text-[11px]">
+              <span className="font-mono text-[var(--text-muted)]">
+                {slug.length}/90
+              </span>
               {isCheckingSlug ? (
                 <span className="text-[var(--text-muted)] flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin" /> Checking...
@@ -190,6 +199,7 @@ export const CategoryFormModal = ({
               placeholder="e.g. hair-cutting"
               className={!slugAvailable ? 'border-rose-500/60 focus:border-rose-500' : ''}
               required
+              maxLength={90}
             />
           </div>
           {!slugAvailable && suggestedSlug && (
@@ -275,9 +285,14 @@ export const CategoryFormModal = ({
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-            Description <span className="text-[var(--text-muted)] font-normal">(Optional)</span>
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold text-[var(--text-secondary)]">
+              Description <span className="text-[var(--text-muted)] font-normal">(Optional)</span>
+            </label>
+            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              {description.length}/255
+            </span>
+          </div>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}

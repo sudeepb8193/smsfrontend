@@ -12,6 +12,7 @@ import {
   Clock,
   Scissors,
   CalendarRange,
+  Sparkles,
 } from 'lucide-react';
 
 export const SIDEBAR_MODULE_CONFIG = [
@@ -96,6 +97,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'staff_leave.view',
     path: '/leave',
+  },
+  // Service Management (Module 11)
+  {
+    id: 'services',
+    label: 'Services',
+    icon: Sparkles,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK', 'SERVICE_STAFF', 'MARKETING_MANAGER'],
+    requiredPermission: 'services.view',
+    path: '/services',
   },
   // Service Category Management (Module 10)
   {

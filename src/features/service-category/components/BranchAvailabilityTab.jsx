@@ -13,6 +13,7 @@ import {
 import { Badge } from '../../../components/shared/Badge';
 import { Tooltip } from '../../../components/shared/Tooltip';
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog';
+import { CharCount } from '../../../components/shared/CharCount';
 import { renderCategoryIcon } from '../../../components/shared/IconPicker';
 import { useBranch } from '../../branch/context/BranchContext';
 import { useUpdateBranchSettings } from '../hooks/useServiceCategories';
@@ -199,29 +200,43 @@ export const BranchAvailabilityTab = ({
               <div className="flex items-center gap-2.5 shrink-0">
                 {/* Branch Order Override Edit */}
                 {editingOrderCat === cat.id ? (
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="0"
-                      value={orderInput}
-                      onChange={(e) => setOrderInput(e.target.value)}
-                      placeholder="Rank #"
-                      className="w-16 px-2 py-1 text-xs rounded bg-[var(--bg-input)] border border-primary-500 text-[var(--text-primary)] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleSaveOrderOverride(cat)}
-                      className="text-xs px-2.5 py-1 rounded bg-primary-500 text-white font-medium hover:bg-primary-600 cursor-pointer shadow-xs"
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingOrderCat(null)}
-                      className="text-xs px-1.5 py-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
+                  <div className="flex flex-col gap-1 p-2 rounded-xl bg-[var(--bg-surface)] border border-primary-500 shadow-sm animate-fadeIn">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] text-[var(--text-muted)] font-mono">Rank:</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={4}
+                        value={orderInput}
+                        onChange={(e) => {
+                          // Strict validation: accept digits only
+                          const numericOnly = e.target.value.replace(/[^0-9]/g, '');
+                          setOrderInput(numericOnly);
+                        }}
+                        placeholder="e.g. 1"
+                        className="w-16 px-2 py-1 text-xs rounded-lg bg-[var(--bg-input)] border border-[var(--border-color)] text-[var(--text-primary)] focus:border-primary-500 focus:outline-none font-mono text-center"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveOrderOverride(cat)}
+                        className="text-xs px-2.5 py-1 rounded-lg bg-primary-500 text-white font-medium hover:bg-primary-600 cursor-pointer shadow-xs transition"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingOrderCat(null)}
+                        className="text-xs px-1.5 py-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] px-0.5">
+                      <span>Digits only</span>
+                      <CharCount current={orderInput} max={4} />
+                    </div>
                   </div>
                 ) : (
                   <Tooltip content="Set localized display order rank for this branch">
