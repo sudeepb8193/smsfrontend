@@ -107,6 +107,24 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'services.view',
     path: '/services',
   },
+  // Service Package Management (Module 12)
+  {
+    id: 'service-packages',
+    label: 'Service Packages',
+    icon: Sparkles,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK', 'ACCOUNTANT', 'MARKETING_MANAGER'],
+    requiredPermission: 'service_packages.view',
+    path: '/service-packages',
+  },
+  // Customer Portal Service Packages (Module 12)
+  {
+    id: 'customer-portal-packages',
+    label: 'My Packages',
+    icon: Sparkles,
+    allowedRoles: ['CUSTOMER'],
+    requiredPermission: 'service_packages.customer_view',
+    path: '/portal/packages',
+  },
   // Service Category Management (Module 10)
   {
     id: 'service-categories',

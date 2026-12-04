@@ -15,6 +15,7 @@ import { AttendanceRoutes } from './AttendanceRoutes';
 import { LeaveRoutes } from './LeaveRoutes';
 import { ServiceCategoryRoutes } from './ServiceCategoryRoutes';
 import { ServiceRoutes } from './ServiceRoutes';
+import { ServicePackageRoutes } from './ServicePackageRoutes';
 import { AcceptInvitePage } from '../features/user/pages/AcceptInvitePage';
 import { UserManagementPage } from '../features/user/pages/UserManagementPage';
 import { UserDetailsPage } from '../features/user/pages/UserDetailsPage';
@@ -54,6 +55,7 @@ export const AppRoutes = () => {
           {LeaveRoutes}
           {ServiceCategoryRoutes}
           {ServiceRoutes}
+          {ServicePackageRoutes}
           {AuditRoutes}
           {OperationsRoutes}
 
