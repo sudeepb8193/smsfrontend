@@ -84,6 +84,15 @@ export const queryKeys = {
       branchId,
     ],
   },
+  addons: {
+    all: ['addons'],
+    lists: () => [...queryKeys.addons.all, 'list'],
+    list: (params) => [...queryKeys.addons.lists(), params || {}],
+    detail: (id) => [...queryKeys.addons.all, 'detail', id],
+    services: (id) => [...queryKeys.addons.all, 'services', id],
+    branchAvailability: (id) => [...queryKeys.addons.all, 'branchAvailability', id],
+    commission: (id) => [...queryKeys.addons.all, 'commission', id],
+  },
   roles: {
     all: ['roles'],
     lists: () => [...queryKeys.roles.all, 'list'],

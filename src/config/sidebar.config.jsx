@@ -116,6 +116,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'service_packages.view',
     path: '/service-packages',
   },
+  // Add-on Management (Module 13)
+  {
+    id: 'addons',
+    label: 'Add-ons',
+    icon: Sparkles,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK', 'SERVICE_STAFF', 'MARKETING_MANAGER'],
+    requiredPermission: 'addons.view',
+    path: '/addons',
+  },
   // Customer Portal Service Packages (Module 12)
   {
     id: 'customer-portal-packages',
