@@ -20,6 +20,16 @@ import {
   Search,
   Check,
   HelpCircle,
+  Armchair,
+  DoorOpen,
+  BedDouble,
+  Cpu,
+  Bath,
+  Waves,
+  Zap,
+  Boxes,
+  Sofa,
+  LampDesk,
 } from 'lucide-react';
 
 /**
@@ -60,28 +70,68 @@ export const renderCategoryIcon = (iconKey, className = 'w-5 h-5') => {
 };
 
 /**
+ * Curated catalog of physical salon resource icons for Module 14 (Resource Management).
+ */
+export const RESOURCE_ICON_CATALOG = [
+  { key: 'armchair', label: 'Styling Chair', icon: Armchair, category: 'Chair', keywords: ['chair', 'styling', 'seat', 'station', 'barber'] },
+  { key: 'door-open', label: 'Treatment Room', icon: DoorOpen, category: 'Room', keywords: ['room', 'cabin', 'suite', 'private', 'door'] },
+  { key: 'bed', label: 'Spa Bed', icon: BedDouble, category: 'Bed', keywords: ['bed', 'spa', 'massage', 'facial', 'table'] },
+  { key: 'palette', label: 'Makeup Station', icon: Palette, category: 'Makeup', keywords: ['makeup', 'vanity', 'artistry', 'mirror', 'station'] },
+  { key: 'cpu', label: 'Laser / Device', icon: Cpu, category: 'Equipment', keywords: ['laser', 'machine', 'equipment', 'device', 'tech'] },
+  { key: 'zap', label: 'Electro / Laser', icon: Zap, category: 'Equipment', keywords: ['laser', 'ipl', 'device', 'therapy', 'power'] },
+  { key: 'bath', label: 'Wash / Hydro Basin', icon: Bath, category: 'Equipment', keywords: ['wash', 'shampoo', 'basin', 'hydro', 'bath'] },
+  { key: 'waves', label: 'Steam / Sauna', icon: Waves, category: 'Room', keywords: ['steam', 'sauna', 'jacuzzi', 'hydrotherapy'] },
+  { key: 'sofa', label: 'Lounge / Pedicure', icon: Sofa, category: 'Chair', keywords: ['pedicure', 'bench', 'lounge', 'sofa', 'seating'] },
+  { key: 'lamp-desk', label: 'Nail / Lamp Desk', icon: LampDesk, category: 'Makeup', keywords: ['nail', 'manicure', 'desk', 'lamp', 'table'] },
+  { key: 'sun', label: 'Tanning / UV Pod', icon: Sun, category: 'Equipment', keywords: ['tan', 'uv', 'light', 'pod', 'led'] },
+  { key: 'sparkles', label: 'VIP Suite', icon: Sparkles, category: 'Room', keywords: ['vip', 'bridal', 'suite', 'luxury', 'room'] },
+  { key: 'scissors', label: 'Barber / Hair Bay', icon: Scissors, category: 'Chair', keywords: ['hair', 'cut', 'barber', 'bay'] },
+  { key: 'boxes', label: 'General Resource', icon: Boxes, category: 'Other', keywords: ['other', 'general', 'asset', 'unit'] },
+];
+
+export const renderResourceIcon = (iconKey, category = 'other', className = 'w-5 h-5') => {
+  const match = RESOURCE_ICON_CATALOG.find((item) => item.key === iconKey);
+  if (match) {
+    const IconComponent = match.icon;
+    return <IconComponent className={className} />;
+  }
+  const categoryDefaults = {
+    chair: Armchair,
+    room: DoorOpen,
+    bed: BedDouble,
+    makeup_station: Palette,
+    equipment: Cpu,
+    other: Boxes,
+  };
+  const FallbackIcon = categoryDefaults[category] || Boxes;
+  return <FallbackIcon className={className} />;
+};
+
+/**
  * Curated salon icon picker component.
  *
  * @param {Object} props
  * @param {string} props.value - Currently selected icon key
  * @param {Function} props.onChange - Selection change callback (newKey)
+ * @param {Array} [props.catalog] - Optional custom icon catalog (defaults to SALON_ICON_CATALOG)
  * @param {string} [props.className] - Container class overrides
  */
 export const IconPicker = ({
   value = 'scissors',
   onChange,
+  catalog = SALON_ICON_CATALOG,
   className = '',
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = useMemo(() => {
-    const set = new Set(SALON_ICON_CATALOG.map((i) => i.category));
+    const set = new Set(catalog.map((i) => i.category));
     return ['All', ...Array.from(set)];
-  }, []);
+  }, [catalog]);
 
   const filteredIcons = useMemo(() => {
-    return SALON_ICON_CATALOG.filter((item) => {
+    return catalog.filter((item) => {
       const matchesCategory =
         selectedCategory === 'All' || item.category === selectedCategory;
       if (!matchesCategory) return false;
@@ -94,7 +144,7 @@ export const IconPicker = ({
         item.keywords.some((k) => k.includes(term))
       );
     });
-  }, [searchTerm, selectedCategory]);
+  }, [catalog, searchTerm, selectedCategory]);
 
   return (
     <div className={`space-y-3 ${className}`}>
