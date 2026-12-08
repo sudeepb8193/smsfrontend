@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Armchair,
   Plus,
   Trash2,
   Edit2,
   AlertTriangle,
-  Info,
   CheckCircle2,
-  Building,
-  HelpCircle,
 } from 'lucide-react';
 import { Button } from '../../../../components/shared/Button';
 import { Badge } from '../../../../components/shared/Badge';
@@ -22,6 +19,7 @@ import {
   useUpdateRequiredResource,
   useDeleteRequiredResource,
 } from '../../hooks/useServices';
+import { useResourceTypes } from '../../../resources/hooks/useResources';
 import { toast } from '../../../../components/shared/Toast';
 import {
   sanitizeIntegerInput,
@@ -29,7 +27,12 @@ import {
 } from '../../utils/serviceValidation';
 
 export const RequiredResourcesTab = ({ serviceId, organizationId, currentBranch }) => {
-  const { data, isLoading } = useRequiredResources(serviceId, organizationId);
+  const { data } = useRequiredResources(serviceId, organizationId);
+  const { data: activeTypesData } = useResourceTypes(
+    organizationId,
+    { status: 'active', limit: 100 },
+    Boolean(organizationId),
+  );
   const addMutation = useAddRequiredResource({ serviceId, organizationId });
   const updateMutation = useUpdateRequiredResource({ serviceId, organizationId });
   const deleteMutation = useDeleteRequiredResource({ serviceId, organizationId });
@@ -51,16 +54,11 @@ export const RequiredResourcesTab = ({ serviceId, organizationId, currentBranch 
       )
     : null;
 
-  // Sample Module 14 resource types for picker
-  const sampleResourceTypeOptions = [
-    { value: 'rt-uuid-1', label: 'Styling Station / Chair' },
-    { value: 'rt-uuid-2', label: 'Spa Treatment Room' },
-    { value: 'rt-uuid-3', label: 'Shampoo & Wash Basin' },
-    { value: 'rt-uuid-4', label: 'Pedicure & Foot Spa Station' },
-    { value: 'rt-uuid-5', label: 'Nail Manicure Table' },
-    { value: 'rt-uuid-6', label: 'Microdermabrasion Facial Machine' },
-    { value: 'rt-uuid-7', label: 'Laser Hair Removal Unit' },
-  ];
+  // Live active Module 14 resource types for picker (inactive types are excluded for new mappings)
+  const activeResourceTypeOptions = (activeTypesData?.items || []).map((rt) => ({
+    value: rt.id,
+    label: `${rt.name} (${rt.category})`,
+  }));
 
   const requirementLevelOptions = [
     { value: 'required', label: 'Required (Hard-blocks booking if no room/station is free)' },
@@ -70,7 +68,7 @@ export const RequiredResourcesTab = ({ serviceId, organizationId, currentBranch 
   const handleOpenAdd = () => {
     setEditingId(null);
     setForm({
-      resourceTypeId: sampleResourceTypeOptions[0].value,
+      resourceTypeId: activeResourceTypeOptions[0]?.value || '',
       quantityRequired: '1',
       requirementLevel: 'required',
     });
@@ -290,9 +288,10 @@ export const RequiredResourcesTab = ({ serviceId, organizationId, currentBranch 
                 Resource Type *
               </label>
               <CustomSelector
-                options={sampleResourceTypeOptions}
+                options={activeResourceTypeOptions}
                 value={form.resourceTypeId}
                 onChange={(val) => setForm((prev) => ({ ...prev, resourceTypeId: val }))}
+                placeholder={activeResourceTypeOptions.length ? 'Select active resource type...' : 'No active resource types found'}
               />
             </div>
           )}
@@ -304,6 +303,7 @@ export const RequiredResourcesTab = ({ serviceId, organizationId, currentBranch 
               inputMode="numeric"
               placeholder="1"
               maxLength={4}
+              showCharCount
               value={form.quantityRequired}
               onChange={(e) =>
                 setForm((prev) => ({

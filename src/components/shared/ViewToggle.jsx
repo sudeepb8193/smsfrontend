@@ -1,4 +1,3 @@
-import React from 'react';
 import { LayoutGrid, List } from 'lucide-react';
 import Tooltip from './Tooltip';
 
@@ -69,6 +68,8 @@ export const ViewToggle = ({
             <button
               type="button"
               onClick={() => onChange && onChange(opt.id)}
+              aria-label={itemTitle}
+              aria-pressed={isActive}
               className={`relative z-10 w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-200 cursor-pointer ${
                 isActive
                   ? 'text-white font-bold'

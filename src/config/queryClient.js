@@ -207,6 +207,68 @@ export const queryKeys = {
       params || {},
     ],
   },
+  resources: {
+    all: ['resources'],
+    overview: (orgId, branchId) => [
+      ...queryKeys.resources.all,
+      'overview',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+    ],
+    types: (orgId, params) => [
+      ...queryKeys.resources.all,
+      'types',
+      orgId || 'no-org',
+      params || {},
+    ],
+    typeDetail: (orgId, id) => [
+      ...queryKeys.resources.all,
+      'typeDetail',
+      orgId || 'no-org',
+      id,
+    ],
+    list: (orgId, branchId, params) => [
+      ...queryKeys.resources.all,
+      'list',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+      params || {},
+    ],
+    detail: (orgId, id) => [
+      ...queryKeys.resources.all,
+      'detail',
+      orgId || 'no-org',
+      id,
+    ],
+    blocks: (orgId, branchId, params) => [
+      ...queryKeys.resources.all,
+      'blocks',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+      params || {},
+    ],
+    availability: (orgId, branchId, params) => [
+      ...queryKeys.resources.all,
+      'availability',
+      orgId || 'no-org',
+      branchId || 'no-branch',
+      params || {},
+    ],
+    maintenance: (orgId, branchId, params) => [
+      ...queryKeys.resources.all,
+      'maintenance',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+      params || {},
+    ],
+    resourceMaintenance: (orgId, resourceId, params) => [
+      ...queryKeys.resources.all,
+      'resourceMaintenance',
+      orgId || 'no-org',
+      resourceId,
+      params || {},
+    ],
+  },
 };
 
 /**

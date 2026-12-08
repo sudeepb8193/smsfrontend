@@ -13,6 +13,7 @@ import {
   Scissors,
   CalendarRange,
   Sparkles,
+  Armchair,
 } from 'lucide-react';
 
 export const SIDEBAR_MODULE_CONFIG = [
@@ -125,6 +126,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'addons.view',
     path: '/addons',
   },
+  // Resource Management (Module 14)
+  {
+    id: 'resources',
+    label: 'Resources',
+    icon: Armchair,
+    allowedRoles: ['SUPER_ADMIN', 'OWNER', 'BRANCH_MANAGER', 'FRONT_DESK', 'SERVICE_STAFF'],
+    requiredPermission: 'resource.view',
+    path: '/resources',
+  },
   // Customer Portal Service Packages (Module 12)
   {
     id: 'customer-portal-packages',
@@ -192,7 +202,7 @@ export const getAuthorizedNavModules = (userRole = 'SUPER_ADMIN', allUserRoles =
   // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
   // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
   if (isSuperAdmin) {
-    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles'];
+    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles', 'resources'];
     return SIDEBAR_MODULE_CONFIG.filter((m) => superAdminPlatformModules.includes(m.id));
   }
 
