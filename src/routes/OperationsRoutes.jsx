@@ -3,7 +3,6 @@ import { Route } from 'react-router-dom';
 import Card from '../components/shared/Card';
 import PageHeader from '../components/layout/PageHeader/PageHeader';
 import {
-  Users,
   Calendar,
   Sparkles,
   ShoppingBag,
@@ -31,7 +30,6 @@ const ModulePlaceholder = ({ title, description, icon: Icon }) => (
 );
 
 export const OperationsRoutes = [
-  <Route key="customers" path="/customers" element={<ModulePlaceholder title="Customers Management" description="Manage salon clients, loyalty points, and visit history." icon={Users} />} />,
   <Route key="appointments" path="/appointments" element={<ModulePlaceholder title="Appointment Booking" description="Real-time appointment calendar and booking queue." icon={Calendar} />} />,
   <Route key="services" path="/services" element={<ModulePlaceholder title="Salon Services" description="Service catalog, pricing tiers, and duration setup." icon={Sparkles} />} />,
   <Route key="products" path="/products" element={<ModulePlaceholder title="Product Catalog" description="Retail haircare and beauty products inventory." icon={ShoppingBag} />} />,

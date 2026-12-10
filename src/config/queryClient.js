@@ -269,6 +269,63 @@ export const queryKeys = {
       params || {},
     ],
   },
+  customers: {
+    all: ['customers'],
+    list: (orgId, params) => [
+      ...queryKeys.customers.all,
+      'list',
+      orgId || 'no-org',
+      params || {},
+    ],
+    detail: (orgId, id) => [
+      ...queryKeys.customers.all,
+      'detail',
+      orgId || 'no-org',
+      id,
+    ],
+    duplicateCheck: (orgId, params) => [
+      ...queryKeys.customers.all,
+      'duplicateCheck',
+      orgId || 'no-org',
+      params || {},
+    ],
+    addresses: (orgId, customerId) => [
+      ...queryKeys.customers.all,
+      'addresses',
+      orgId || 'no-org',
+      customerId,
+    ],
+    preferences: (orgId, customerId) => [
+      ...queryKeys.customers.all,
+      'preferences',
+      orgId || 'no-org',
+      customerId,
+    ],
+    notes: (orgId, customerId) => [
+      ...queryKeys.customers.all,
+      'notes',
+      orgId || 'no-org',
+      customerId,
+    ],
+    tagSuggestions: (orgId, q) => [
+      ...queryKeys.customers.all,
+      'tagSuggestions',
+      orgId || 'no-org',
+      q || '',
+    ],
+    mergePreview: (orgId, survivingId, mergedId) => [
+      ...queryKeys.customers.all,
+      'mergePreview',
+      orgId || 'no-org',
+      survivingId,
+      mergedId,
+    ],
+    portalProfile: (orgId) => [
+      ...queryKeys.customers.all,
+      'portalProfile',
+      orgId || 'no-org',
+    ],
+  },
 };
 
 /**

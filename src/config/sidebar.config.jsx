@@ -72,6 +72,23 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'staff.view',
     path: '/staff',
   },
+  // Customer Management (Module 15)
+  {
+    id: 'customers',
+    label: 'Customers',
+    icon: Users,
+    allowedRoles: [
+      'SUPER_ADMIN',
+      'OWNER',
+      'BRANCH_MANAGER',
+      'FRONT_DESK',
+      'SERVICE_STAFF',
+      'ACCOUNTANT',
+      'MARKETING_MANAGER',
+    ],
+    requiredPermission: 'customers.view',
+    path: '/customers',
+  },
   // Staff Scheduling Management (Module 07)
   {
     id: 'staff-scheduling',
@@ -144,6 +161,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'service_packages.customer_view',
     path: '/portal/packages',
   },
+  // Customer Portal Own Profile (Module 15)
+  {
+    id: 'customer-portal-profile',
+    label: 'My Profile',
+    icon: User,
+    allowedRoles: ['CUSTOMER'],
+    requiredPermission: 'customers.customer_view',
+    path: '/portal/profile',
+  },
   // Service Category Management (Module 10)
   {
     id: 'service-categories',
@@ -202,7 +228,7 @@ export const getAuthorizedNavModules = (userRole = 'SUPER_ADMIN', allUserRoles =
   // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
   // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
   if (isSuperAdmin) {
-    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles', 'resources'];
+    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles', 'resources', 'customers'];
     return SIDEBAR_MODULE_CONFIG.filter((m) => superAdminPlatformModules.includes(m.id));
   }
 

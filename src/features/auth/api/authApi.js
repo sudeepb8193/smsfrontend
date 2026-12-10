@@ -33,6 +33,12 @@ export function register(payload) {
   });
 }
 
+export function listPublicOrganizations() {
+  return request('/auth/organizations', {
+    method: 'GET',
+  });
+}
+
 export function login(payload) {
   return request('/auth/login', {
     method: 'POST',
