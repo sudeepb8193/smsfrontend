@@ -1,7 +1,8 @@
-import React from 'react';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthInput } from '../components/AuthInput';
 import { GoogleButton } from '../components/GoogleButton';
+import CustomSelector from '../../../components/shared/CustomSelector';
+import Toggle from '../../../components/shared/Toggle';
 import {
   User,
   Mail,
@@ -18,6 +19,8 @@ import { useRegister } from '../hooks/useAuth';
 export const RegisterPage = () => {
   const {
     formData,
+    organizations,
+    orgsLoading,
     fieldErrors,
     serverError,
     submitting,
@@ -49,6 +52,32 @@ export const RegisterPage = () => {
 
       {/* Registration Form */}
       <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-3.5">
+        {/* Salon Organization Picker (Required when >1 active org exists) */}
+        {organizations.length > 0 && (
+          <div className="gsap-form-item">
+            <CustomSelector
+              id="organizationId"
+              name="organizationId"
+              label="Salon Organization"
+              required={organizations.length > 1}
+              disabled={submitting || orgsLoading || organizations.length === 1}
+              isClearable={organizations.length > 1}
+              placeholder="Select your salon organization..."
+              value={formData.organizationId}
+              error={fieldErrors.organizationId}
+              onChange={(val) =>
+                handleChange({
+                  target: { name: 'organizationId', value: val || '' },
+                })
+              }
+              options={organizations.map((org) => ({
+                value: org.id,
+                label: org.name,
+              }))}
+            />
+          </div>
+        )}
+
         {/* Full Name */}
         <div className="gsap-form-item">
           <AuthInput
@@ -164,8 +193,8 @@ export const RegisterPage = () => {
           />
         </div>
 
-        {/* Terms & Conditions Acceptance */}
-        <div className="pt-1 gsap-form-item">
+        {/* Terms & Conditions + Explicit Marketing Opt-In (Unchecked by default) */}
+        <div className="pt-1 space-y-2.5 gsap-form-item">
           <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 select-none">
             <input
               type="checkbox"
@@ -192,6 +221,27 @@ export const RegisterPage = () => {
               {fieldErrors.agreeToTerms}
             </p>
           )}
+
+          <div className="pt-1">
+            <Toggle
+              id="marketingOptIn"
+              name="marketingOptIn"
+              size="sm"
+              disabled={submitting}
+              checked={formData.marketingOptIn}
+              onChange={(checked) =>
+                handleChange({
+                  target: {
+                    name: 'marketingOptIn',
+                    type: 'checkbox',
+                    checked,
+                  },
+                })
+              }
+              label="Seasonal offers & promotional updates (optional)"
+              description="Explicit consent to receive marketing promotions and loyalty campaigns."
+            />
+          </div>
         </div>
 
         {/* Submit Button */}

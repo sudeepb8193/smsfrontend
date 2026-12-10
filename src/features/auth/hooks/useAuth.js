@@ -4,6 +4,7 @@ import { toast } from '../../../components/shared/Toast';
 import { useAuth as useAuthContext } from '../context/AuthContext';
 import { resolveRoleDestination } from '../utils/authRedirect';
 import { verifyOrganisationContactEmail } from '../../organisation/api/organisationApi';
+import { listPublicOrganizations } from '../api/authApi';
 
 export { useAuthContext as useAuth };
 
@@ -142,6 +143,7 @@ export const useRegister = () => {
   }, [isAuthenticated, user, navigate, location]);
 
   const [formData, setFormData] = useState({
+    organizationId: '',
     fullName: '',
     email: '',
     phoneCountryCode: '+1',
@@ -149,7 +151,33 @@ export const useRegister = () => {
     password: '',
     confirmPassword: '',
     agreeToTerms: false,
+    marketingOptIn: false,
   });
+
+  const [organizations, setOrganizations] = useState([]);
+  const [orgsLoading, setOrgsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    listPublicOrganizations()
+      .then((res) => {
+        if (!active) return;
+        const list = res?.organizations || [];
+        setOrganizations(list);
+        if (list.length === 1) {
+          setFormData((prev) => ({ ...prev, organizationId: list[0].id }));
+        }
+      })
+      .catch(() => {
+        if (active) setOrganizations([]);
+      })
+      .finally(() => {
+        if (active) setOrgsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -199,6 +227,10 @@ export const useRegister = () => {
     const errors = {};
     const fullNameTrimmed = formData.fullName.trim();
     const emailTrimmed = formData.email.trim();
+
+    if (organizations.length > 1 && !formData.organizationId) {
+      errors.organizationId = 'Please select your salon organization';
+    }
 
     if (!fullNameTrimmed) {
       errors.fullName = 'Full Name is required';
@@ -251,11 +283,13 @@ export const useRegister = () => {
 
       // Public registration payload — customer role is enforced on the server
       const payload = {
+        organizationId: formData.organizationId || undefined,
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
         password: formData.password,
         phoneCountryCode: formData.phoneCountryCode || '+1',
         phoneNumber: formData.phoneNumber.trim() || undefined,
+        marketingOptIn: Boolean(formData.marketingOptIn),
       };
 
       const response = await registerUser(payload);
@@ -284,6 +318,8 @@ export const useRegister = () => {
 
   return {
     formData,
+    organizations,
+    orgsLoading,
     fieldErrors,
     serverError,
     submitting,

@@ -18,6 +18,7 @@ import { ServiceRoutes } from './ServiceRoutes';
 import { ServicePackageRoutes } from './ServicePackageRoutes';
 import { AddonRoutes } from './AddonRoutes';
 import { ResourceRoutes } from './ResourceRoutes';
+import { CustomerRoutes } from './CustomerRoutes';
 import { AcceptInvitePage } from '../features/user/pages/AcceptInvitePage';
 import { UserManagementPage } from '../features/user/pages/UserManagementPage';
 import { UserDetailsPage } from '../features/user/pages/UserDetailsPage';
@@ -60,6 +61,7 @@ export const AppRoutes = () => {
           {ServicePackageRoutes}
           {AddonRoutes}
           {ResourceRoutes}
+          {CustomerRoutes}
           {AuditRoutes}
           {OperationsRoutes}
 
