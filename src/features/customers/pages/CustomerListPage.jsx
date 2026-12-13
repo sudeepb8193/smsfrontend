@@ -458,6 +458,16 @@ export default function CustomerListPage() {
         }
         action={
           <div className="flex flex-wrap items-center gap-2">
+            {can('customer_crm.segments_view') && (
+              <Button
+                variant="outline"
+                size="sm"
+                icon={Users}
+                onClick={() => navigate('/customers/segments')}
+              >
+                Segments
+              </Button>
+            )}
             {canExport && (
               <Button
                 variant="outline"

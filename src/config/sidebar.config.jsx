@@ -89,6 +89,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'customers.view',
     path: '/customers',
   },
+  // Customer CRM Segments (Module 16)
+  {
+    id: 'customer-segments',
+    label: 'Customer Segments',
+    icon: Users,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'MARKETING_MANAGER'],
+    requiredPermission: 'customer_crm.segments_view',
+    path: '/customers/segments',
+  },
   // Staff Scheduling Management (Module 07)
   {
     id: 'staff-scheduling',

@@ -336,3 +336,308 @@ export function usePortalProfile() {
     removeAddress,
   };
 }
+
+// ==================== Module 16 Customer CRM Hooks ====================
+
+export function useCustomerTimeline(customerId, params = {}, orgIdOverride, enabled = true) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.timeline(orgId, customerId, params),
+    queryFn: () => api.getCustomerTimeline(customerId, params, orgId),
+    enabled: Boolean(orgId && customerId && enabled),
+  });
+}
+
+export function useCustomerFavorites(customerId, orgIdOverride, enabled = true) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.favorites(orgId, customerId),
+    queryFn: () => api.getCustomerFavorites(customerId, orgId),
+    enabled: Boolean(orgId && customerId && enabled),
+  });
+}
+
+export function useCustomerMetrics(customerId, orgIdOverride, enabled = true) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.metrics(orgId, customerId),
+    queryFn: () => api.getCustomerMetrics(customerId, orgId),
+    enabled: Boolean(orgId && customerId && enabled),
+  });
+}
+
+export function useCrmSegmentsList(params = {}, orgIdOverride) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.segments(orgId, params),
+    queryFn: () => api.listCrmSegments(params, orgId),
+    enabled: Boolean(orgId),
+  });
+}
+
+export function useCrmSegmentDetail(segmentId, orgIdOverride) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.segmentDetail(orgId, segmentId),
+    queryFn: () => api.getCrmSegment(segmentId, orgId),
+    enabled: Boolean(orgId && segmentId),
+  });
+}
+
+export function useCrmSegmentMembers(segmentId, params = {}, orgIdOverride) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.segmentMembers(orgId, segmentId, params),
+    queryFn: () => api.listCrmSegmentMembers(segmentId, params, orgId),
+    enabled: Boolean(orgId && segmentId),
+  });
+}
+
+export function useQuarantinedRefunds(params = {}, orgIdOverride, enabled = true) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  return useQuery({
+    queryKey: queryKeys.customers.quarantineRefunds(orgId, params),
+    queryFn: () => api.listQuarantinedRefunds(params, orgId),
+    enabled: Boolean(orgId && enabled),
+  });
+}
+
+export function useCrmMutations(orgIdOverride) {
+  const { user } = useAuth();
+  const orgId = orgIdOverride || user?.organizationId;
+  const qc = useQueryClient();
+
+  const invalidateCrm = (customerId, segmentId) => {
+    qc.invalidateQueries({ queryKey: queryKeys.customers.all });
+    if (customerId && orgId) {
+      qc.invalidateQueries({ queryKey: queryKeys.customers.favorites(orgId, customerId) });
+      qc.invalidateQueries({ queryKey: queryKeys.customers.metrics(orgId, customerId) });
+    }
+    if (segmentId && orgId) {
+      qc.invalidateQueries({ queryKey: queryKeys.customers.segmentDetail(orgId, segmentId) });
+    }
+  };
+
+  const addFavorite = useMutation({
+    mutationFn: ({ customerId, payload }) => api.addCustomerFavorite(customerId, payload, orgId),
+    onSuccess: (_, { customerId }) => {
+      invalidateCrm(customerId);
+      toast.success('Favorite added.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to add favorite')),
+  });
+
+  const confirmSuggestion = useMutation({
+    mutationFn: ({ customerId, favoriteId }) =>
+      api.confirmCustomerFavoriteSuggestion(customerId, favoriteId, orgId),
+    onSuccess: (_, { customerId }) => {
+      invalidateCrm(customerId);
+      toast.success('Suggested favorite confirmed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to confirm suggestion')),
+  });
+
+  const dismissSuggestion = useMutation({
+    mutationFn: ({ customerId, favoriteId }) =>
+      api.dismissCustomerFavoriteSuggestion(customerId, favoriteId, orgId),
+    onSuccess: (_, { customerId }) => {
+      invalidateCrm(customerId);
+      toast.success('Suggestion dismissed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to dismiss suggestion')),
+  });
+
+  const removeFavorite = useMutation({
+    mutationFn: ({ customerId, favoriteId }) =>
+      api.removeCustomerFavorite(customerId, favoriteId, orgId),
+    onSuccess: (_, { customerId }) => {
+      invalidateCrm(customerId);
+      toast.success('Favorite removed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to remove favorite')),
+  });
+
+  const reconcileMetrics = useMutation({
+    mutationFn: (customerId) => api.recalculateCustomerMetrics(customerId, orgId),
+    onSuccess: (res, customerId) => {
+      invalidateCrm(customerId);
+      toast.success(
+        res?.hadMismatch
+          ? 'Customer lifetime metrics reconciled and updated.'
+          : 'Lifetime metrics verified accurate.',
+      );
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to reconcile metrics')),
+  });
+
+  const createSegment = useMutation({
+    mutationFn: (payload) => api.createCrmSegment(payload, orgId),
+    onSuccess: () => {
+      invalidateCrm();
+      toast.success('Customer segment created.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to create segment')),
+  });
+
+  const updateSegment = useMutation({
+    mutationFn: ({ segmentId, payload }) => api.updateCrmSegment(segmentId, payload, orgId),
+    onSuccess: (_, { segmentId }) => {
+      invalidateCrm(null, segmentId);
+      toast.success('Customer segment updated.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to update segment')),
+  });
+
+  const recalculateSegment = useMutation({
+    mutationFn: (segmentId) => api.recalculateCrmSegment(segmentId, orgId),
+    onSuccess: (res, segmentId) => {
+      invalidateCrm(null, segmentId);
+      if (res?.needsReview) {
+        toast.warning('Segment flagged for review because one or more rule fields need attention.');
+      } else {
+        toast.success(`Segment recalculated (${res?.computedSize ?? 0} matching customers).`);
+      }
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to recalculate segment')),
+  });
+
+  const deleteSegment = useMutation({
+    mutationFn: (segmentId) => api.deleteCrmSegment(segmentId, orgId),
+    onSuccess: () => {
+      invalidateCrm();
+      toast.success('Segment removed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to delete segment')),
+  });
+
+  const addSegmentMembers = useMutation({
+    mutationFn: ({ segmentId, customerIds }) =>
+      api.addCrmSegmentMembers(segmentId, customerIds, orgId),
+    onSuccess: (res, { segmentId }) => {
+      invalidateCrm(null, segmentId);
+      toast.success(`Added ${res?.addedCount ?? 0} customer(s) to segment.`);
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to add customers to segment')),
+  });
+
+  const removeSegmentMember = useMutation({
+    mutationFn: ({ segmentId, customerId }) =>
+      api.removeCrmSegmentMember(segmentId, customerId, orgId),
+    onSuccess: (_, { segmentId }) => {
+      invalidateCrm(null, segmentId);
+      toast.success('Customer removed from segment.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to remove customer from segment')),
+  });
+
+  const resolveQuarantine = useMutation({
+    mutationFn: ({ quarantineId, payload }) =>
+      api.resolveQuarantinedRefund(quarantineId, payload, orgId),
+    onSuccess: () => {
+      invalidateCrm();
+      toast.success('Quarantined refund resolved and metrics updated.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to resolve quarantined refund')),
+  });
+
+  return {
+    addFavorite,
+    confirmSuggestion,
+    dismissSuggestion,
+    removeFavorite,
+    reconcileMetrics,
+    createSegment,
+    updateSegment,
+    recalculateSegment,
+    deleteSegment,
+    addSegmentMembers,
+    removeSegmentMember,
+    resolveQuarantine,
+  };
+}
+
+export function usePortalCrm(params = {}, enabled = true) {
+  const { user } = useAuth();
+  const orgId = user?.organizationId;
+  const qc = useQueryClient();
+
+  const timelineQuery = useQuery({
+    queryKey: queryKeys.customers.portalTimeline(orgId, params),
+    queryFn: () => api.getPortalCrmTimeline(params),
+    enabled: Boolean(orgId && enabled),
+    retry: false,
+  });
+
+  const favoritesQuery = useQuery({
+    queryKey: queryKeys.customers.portalFavorites(orgId),
+    queryFn: api.getPortalCrmFavorites,
+    enabled: Boolean(orgId && enabled),
+    retry: false,
+  });
+
+  const summaryQuery = useQuery({
+    queryKey: queryKeys.customers.portalSummary(orgId),
+    queryFn: api.getPortalCrmSummary,
+    enabled: Boolean(orgId && enabled),
+    retry: false,
+  });
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: queryKeys.customers.portalFavorites(orgId) });
+    qc.invalidateQueries({ queryKey: queryKeys.customers.portalSummary(orgId) });
+    qc.invalidateQueries({ queryKey: queryKeys.customers.all });
+  };
+
+  const addFavorite = useMutation({
+    mutationFn: api.addPortalCrmFavorite,
+    onSuccess: () => {
+      invalidate();
+      toast.success('Favorite saved.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to save favorite')),
+  });
+
+  const confirmSuggestion = useMutation({
+    mutationFn: api.confirmPortalCrmSuggestion,
+    onSuccess: () => {
+      invalidate();
+      toast.success('Favorite confirmed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to confirm favorite')),
+  });
+
+  const dismissSuggestion = useMutation({
+    mutationFn: api.dismissPortalCrmSuggestion,
+    onSuccess: () => {
+      invalidate();
+      toast.success('Suggestion dismissed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to dismiss suggestion')),
+  });
+
+  const removeFavorite = useMutation({
+    mutationFn: api.removePortalCrmFavorite,
+    onSuccess: () => {
+      invalidate();
+      toast.success('Favorite removed.');
+    },
+    onError: (err) => toast.error(extractErrMsg(err, 'Failed to remove favorite')),
+  });
+
+  return {
+    timelineQuery,
+    favoritesQuery,
+    summaryQuery,
+    addFavorite,
+    confirmSuggestion,
+    dismissSuggestion,
+    removeFavorite,
+  };
+}
