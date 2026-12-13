@@ -325,6 +325,73 @@ export const queryKeys = {
       'portalProfile',
       orgId || 'no-org',
     ],
+    timeline: (orgId, customerId, params) => [
+      ...queryKeys.customers.all,
+      'crmTimeline',
+      orgId || 'no-org',
+      customerId,
+      params || {},
+    ],
+    timelineDetail: (orgId, customerId, eventId) => [
+      ...queryKeys.customers.all,
+      'crmTimelineDetail',
+      orgId || 'no-org',
+      customerId,
+      eventId,
+    ],
+    favorites: (orgId, customerId) => [
+      ...queryKeys.customers.all,
+      'crmFavorites',
+      orgId || 'no-org',
+      customerId,
+    ],
+    metrics: (orgId, customerId) => [
+      ...queryKeys.customers.all,
+      'crmMetrics',
+      orgId || 'no-org',
+      customerId,
+    ],
+    segments: (orgId, params) => [
+      ...queryKeys.customers.all,
+      'crmSegments',
+      orgId || 'no-org',
+      params || {},
+    ],
+    segmentDetail: (orgId, segmentId) => [
+      ...queryKeys.customers.all,
+      'crmSegmentDetail',
+      orgId || 'no-org',
+      segmentId,
+    ],
+    segmentMembers: (orgId, segmentId, params) => [
+      ...queryKeys.customers.all,
+      'crmSegmentMembers',
+      orgId || 'no-org',
+      segmentId,
+      params || {},
+    ],
+    quarantineRefunds: (orgId, params) => [
+      ...queryKeys.customers.all,
+      'crmQuarantineRefunds',
+      orgId || 'no-org',
+      params || {},
+    ],
+    portalTimeline: (orgId, params) => [
+      ...queryKeys.customers.all,
+      'crmPortalTimeline',
+      orgId || 'no-org',
+      params || {},
+    ],
+    portalFavorites: (orgId) => [
+      ...queryKeys.customers.all,
+      'crmPortalFavorites',
+      orgId || 'no-org',
+    ],
+    portalSummary: (orgId) => [
+      ...queryKeys.customers.all,
+      'crmPortalSummary',
+      orgId || 'no-org',
+    ],
   },
 };
 

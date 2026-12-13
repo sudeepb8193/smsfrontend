@@ -6,6 +6,8 @@ import CustomerCreatePage from '../features/customers/pages/CustomerCreatePage';
 import CustomerDetailsPage from '../features/customers/pages/CustomerDetailsPage';
 import CustomerMergePage from '../features/customers/pages/CustomerMergePage';
 import CustomerPortalProfilePage from '../features/customers/pages/CustomerPortalProfilePage';
+import CustomerSegmentsPage from '../features/customers/pages/CustomerSegmentsPage';
+import SegmentDetailPage from '../features/customers/pages/SegmentDetailPage';
 
 const STAFF_CUSTOMER_VIEW_ROLES = [
   'OWNER',
@@ -18,6 +20,7 @@ const STAFF_CUSTOMER_VIEW_ROLES = [
 
 const STAFF_CUSTOMER_CREATE_ROLES = ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'];
 const STAFF_CUSTOMER_MERGE_ROLES = ['OWNER', 'BRANCH_MANAGER'];
+const STAFF_SEGMENT_VIEW_ROLES = ['OWNER', 'BRANCH_MANAGER', 'MARKETING_MANAGER'];
 
 export const CustomerRoutes = (
   <>
@@ -43,6 +46,19 @@ export const CustomerRoutes = (
       }
     >
       <Route path="/customers/merge" element={<CustomerMergePage />} />
+    </Route>
+
+    <Route
+      element={
+        <RoleGuard
+          allowedRoles={STAFF_SEGMENT_VIEW_ROLES}
+          requiredPermission="customer_crm.segments_view"
+          resourceName="Customer Segments"
+        />
+      }
+    >
+      <Route path="/customers/segments" element={<CustomerSegmentsPage />} />
+      <Route path="/customers/segments/:segmentId" element={<SegmentDetailPage />} />
     </Route>
 
     <Route

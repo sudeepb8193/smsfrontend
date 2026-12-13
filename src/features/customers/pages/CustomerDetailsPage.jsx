@@ -38,6 +38,9 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import { useBranch } from '../../branch/context/BranchContext';
 import { usePermission } from '../../../hooks/usePermission';
 import { CustomerPackagesSection } from '../../service-packages/components/CustomerPackagesSection';
+import { CustomerLtvStrip } from '../components/CustomerLtvStrip';
+import { CustomerTimelineTab } from '../components/CustomerTimelineTab';
+import { CustomerFavoritesTab } from '../components/CustomerFavoritesTab';
 import { lookupStaff } from '../api/customersApi';
 import {
   useCustomerDetail,
@@ -317,11 +320,23 @@ function CustomerPreferencesForm({
 export default function CustomerDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const { branches } = useBranch();
   const { can } = usePermission();
   const orgId = user?.organizationId;
+  const normRole = String(role || user?.roleSlug || '')
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
   const todayIso = new Date().toISOString().slice(0, 10);
+
+  const canViewTimeline = can('customer_crm.timeline_view');
+  const canViewFavorites = can('customer_crm.favorites_view');
+  const canManageFavorites = can('customer_crm.favorites_manage');
+  const canViewMetrics =
+    can('customer_crm.metrics_view') &&
+    normRole !== 'SERVICE_STAFF' &&
+    normRole !== 'INVENTORY_MANAGER';
+  const canReconcileMetrics = can('customer_crm.metrics_reconcile');
 
   const [activeTab, setActiveTab] = useState('overview');
   const [editOpen, setEditOpen] = useState(false);
@@ -578,6 +593,12 @@ export default function CustomerDetailsPage() {
 
   const tabs = [
     { id: 'overview', label: 'Overview & Packages' },
+    ...(canViewTimeline
+      ? [{ id: 'timeline', label: 'Activity Timeline' }]
+      : []),
+    ...(canViewFavorites
+      ? [{ id: 'favorites', label: 'Favorites' }]
+      : []),
     { id: 'addresses', label: `Addresses (${addresses.length})` },
     { id: 'preferences', label: 'Preferences & Safety' },
     ...(perms.canViewNotes
@@ -813,6 +834,14 @@ export default function CustomerDetailsPage() {
           />
         </div>
       </Card>
+
+      {/* Module 16 Customer Lifetime Metrics Strip (RBAC gated) */}
+      <CustomerLtvStrip
+        customerId={customer.id}
+        orgId={orgId}
+        canViewMetrics={canViewMetrics}
+        canReconcile={canReconcileMetrics}
+      />
 
       {/* Tab 1: Overview & Embedded M12 Packages */}
       {activeTab === 'overview' && (
@@ -1140,6 +1169,25 @@ export default function CustomerDetailsPage() {
             </div>
           )}
         </Card>
+      )}
+
+      {/* Module 16 CRM Timeline Tab */}
+      {activeTab === 'timeline' && canViewTimeline && (
+        <CustomerTimelineTab
+          mode="staff"
+          customerId={customer.id}
+          orgId={orgId}
+        />
+      )}
+
+      {/* Module 16 CRM Favorites Tab */}
+      {activeTab === 'favorites' && canViewFavorites && (
+        <CustomerFavoritesTab
+          mode="staff"
+          customerId={customer.id}
+          orgId={orgId}
+          canManage={canManageFavorites}
+        />
       )}
 
       {/* Edit Profile Modal */}

@@ -246,3 +246,175 @@ export function updatePortalAddress(addressId, payload) {
 export function deletePortalAddress(addressId) {
   return apiClient.delete(`/customer-portal/profile/addresses/${addressId}`);
 }
+
+export function lookupServices(orgId) {
+  return apiClient.get('/services', {
+    params: cleanParams({ status: 'active', limit: 100 }),
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+// ==================== Module 16 Customer CRM ====================
+
+export function getCustomerTimeline(customerId, params = {}, orgId) {
+  return apiClient.get(`/customers/${customerId}/timeline`, {
+    params: cleanParams(params),
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function getCustomerTimelineEventDetails(customerId, eventId, orgId) {
+  return apiClient.get(`/customers/${customerId}/timeline/${eventId}/details`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function getCustomerFavorites(customerId, orgId) {
+  return apiClient.get(`/customers/${customerId}/favorites`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function addCustomerFavorite(customerId, payload, orgId) {
+  return apiClient.post(`/customers/${customerId}/favorites`, payload, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function confirmCustomerFavoriteSuggestion(customerId, favoriteId, orgId) {
+  return apiClient.post(`/customers/${customerId}/favorites/${favoriteId}/confirm`, {}, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function dismissCustomerFavoriteSuggestion(customerId, favoriteId, orgId) {
+  return apiClient.post(`/customers/${customerId}/favorites/${favoriteId}/dismiss`, {}, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function removeCustomerFavorite(customerId, favoriteId, orgId) {
+  return apiClient.delete(`/customers/${customerId}/favorites/${favoriteId}`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function getCustomerMetrics(customerId, orgId) {
+  return apiClient.get(`/customers/${customerId}/metrics`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function recalculateCustomerMetrics(customerId, orgId) {
+  return apiClient.post(`/customers/${customerId}/metrics/recalculate`, {}, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function listCrmSegments(params = {}, orgId) {
+  return apiClient.get('/crm/segments', {
+    params: cleanParams(params),
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function getCrmSegment(segmentId, orgId) {
+  return apiClient.get(`/crm/segments/${segmentId}`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function createCrmSegment(payload, orgId) {
+  return apiClient.post('/crm/segments', payload, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function updateCrmSegment(segmentId, payload, orgId) {
+  return apiClient.patch(`/crm/segments/${segmentId}`, payload, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function recalculateCrmSegment(segmentId, orgId) {
+  return apiClient.post(`/crm/segments/${segmentId}/recalculate`, {}, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function deleteCrmSegment(segmentId, orgId) {
+  return apiClient.delete(`/crm/segments/${segmentId}`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function listCrmSegmentMembers(segmentId, params = {}, orgId) {
+  return apiClient.get(`/crm/segments/${segmentId}/members`, {
+    params: cleanParams(params),
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function addCrmSegmentMembers(segmentId, customerIds, orgId) {
+  return apiClient.post(`/crm/segments/${segmentId}/members`, { customerIds }, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function removeCrmSegmentMember(segmentId, customerId, orgId) {
+  return apiClient.delete(`/crm/segments/${segmentId}/members/${customerId}`, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function listQuarantinedRefunds(params = {}, orgId) {
+  return apiClient.get('/crm/quarantine/refunds', {
+    params: cleanParams(params),
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+export function resolveQuarantinedRefund(quarantineId, payload, orgId) {
+  return apiClient.post(`/crm/quarantine/refunds/${quarantineId}/resolve`, payload, {
+    headers: buildOrgHeaders(orgId),
+  });
+}
+
+// Customer Portal CRM
+export function getPortalCrmTimeline(params = {}) {
+  return apiClient.get('/customer-portal/crm/timeline', {
+    params: cleanParams(params),
+  });
+}
+
+export function getPortalCrmTimelineDetail(eventId) {
+  return apiClient.get(`/customer-portal/crm/timeline/${eventId}/details`);
+}
+
+export function getPortalCrmFavorites() {
+  return apiClient.get('/customer-portal/crm/favorites');
+}
+
+export function getPortalFavoriteTargets() {
+  return apiClient.get('/customer-portal/crm/favorites/targets');
+}
+
+export function addPortalCrmFavorite(payload) {
+  return apiClient.post('/customer-portal/crm/favorites', payload);
+}
+
+export function confirmPortalCrmSuggestion(favoriteId) {
+  return apiClient.post(`/customer-portal/crm/favorites/${favoriteId}/confirm`, {});
+}
+
+export function dismissPortalCrmSuggestion(favoriteId) {
+  return apiClient.post(`/customer-portal/crm/favorites/${favoriteId}/dismiss`, {});
+}
+
+export function removePortalCrmFavorite(favoriteId) {
+  return apiClient.delete(`/customer-portal/crm/favorites/${favoriteId}`);
+}
+
+export function getPortalCrmSummary() {
+  return apiClient.get('/customer-portal/crm/summary');
+}

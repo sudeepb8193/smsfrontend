@@ -55,12 +55,14 @@ export function PurchaseDetailModal({ purchaseId, isOpen, onClose, onOpenRedeem 
   const [cancelReason, setCancelReason] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
   const [refundError, setRefundError] = useState('');
+  const [cancelIdempotencyKey, setCancelIdempotencyKey] = useState('');
 
   if (!isOpen || !purchaseId) return null;
 
   const handleStartCancel = async () => {
     setShowCancelPanel(true);
     setRefundError('');
+    setCancelIdempotencyKey(`ui-cancel-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     setLoadingPreview(true);
     try {
       const preview = await servicePackagesApi.getCancellationPreview(purchaseId);
@@ -104,6 +106,9 @@ export function PurchaseDetailModal({ purchaseId, isOpen, onClose, onOpenRedeem 
       purchaseId,
       payload: {
         reason: cancelReason.trim(),
+        idempotencyKey:
+          cancelIdempotencyKey ||
+          `ui-cancel-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
         ...(refundAmount !== '' ? { refundAmount: Number(refundAmount) } : {}),
       },
     });

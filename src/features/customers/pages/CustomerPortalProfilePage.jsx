@@ -23,8 +23,12 @@ import DatePicker from '../../../components/shared/DatePicker';
 import MediaUpload from '../../../components/shared/MediaUpload';
 import Toggle from '../../../components/shared/Toggle';
 import { Modal } from '../../../components/shared/Modal';
+import { UnderlineTabs } from '../../../components/shared/UnderlineTabs';
+import { usePermission } from '../../../hooks/usePermission';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
-import { usePortalProfile } from '../hooks/useCustomers';
+import { CustomerTimelineTab } from '../components/CustomerTimelineTab';
+import { CustomerFavoritesTab } from '../components/CustomerFavoritesTab';
+import { usePortalCrm, usePortalProfile } from '../hooks/useCustomers';
 
 function extractErrMessage(err, fallback) {
   return (
@@ -226,6 +230,7 @@ function PortalProfileForm({ profile, branches, updateProfile }) {
 }
 
 export default function CustomerPortalProfilePage() {
+  const { can } = usePermission();
   const {
     profileQuery,
     updateProfile,
@@ -233,6 +238,8 @@ export default function CustomerPortalProfilePage() {
     updateAddress,
     removeAddress,
   } = usePortalProfile();
+  const portalCrm = usePortalCrm({}, Boolean(profileQuery.data?.profile));
+  const [portalTab, setPortalTab] = useState('profile');
 
   const profile = profileQuery.data?.profile;
   const branches = profileQuery.data?.branches || [];
@@ -402,6 +409,31 @@ export default function CustomerPortalProfilePage() {
               <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 {profile.email}
               </p>
+              {portalCrm.summaryQuery.data && (
+                <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-[var(--text-muted)]">
+                  <span>
+                    Active Packages:{' '}
+                    <strong className="text-[var(--text-primary)]">
+                      {portalCrm.summaryQuery.data.activePackagesCount ?? 0}
+                    </strong>
+                  </span>
+                  <span>
+                    Saved Favorites:{' '}
+                    <strong className="text-[var(--text-primary)]">
+                      {portalCrm.summaryQuery.data.favoritesCount ?? 0}
+                    </strong>
+                  </span>
+                  <span>
+                    Total Spend:{' '}
+                    <strong className="text-[var(--text-primary)]">
+                      {portalCrm.summaryQuery.data.currencyCode || 'INR'}{' '}
+                      {Number(portalCrm.summaryQuery.data.totalSpendAmount ?? 0).toFixed(
+                        portalCrm.summaryQuery.data.currencyDecimalPlaces === 0 ? 0 : 2,
+                      )}
+                    </strong>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -415,19 +447,45 @@ export default function CustomerPortalProfilePage() {
             }
           />
         </div>
+
+        <div className="mt-5">
+          <UnderlineTabs
+            tabs={[
+              { id: 'profile', label: 'Profile & Addresses' },
+              { id: 'timeline', label: 'Activity Timeline' },
+              { id: 'favorites', label: 'My Favorites' },
+            ]}
+            activeTab={portalTab}
+            onChange={setPortalTab}
+            showBorder
+          />
+        </div>
       </Card>
 
-      <Card title="Personal Information & Consent">
-        <PortalProfileForm
-          key={`${profile.id}-${profile.customerPreferences?.marketingOptIn}`}
-          profile={profile}
-          branches={branches}
-          updateProfile={updateProfile}
+      {portalTab === 'timeline' && (
+        <CustomerTimelineTab mode="portal" />
+      )}
+
+      {portalTab === 'favorites' && (
+        <CustomerFavoritesTab
+          mode="portal"
+          canManage={can('customer_crm.customer_update')}
         />
-      </Card>
+      )}
 
-      <Card
-        title="My Saved Addresses"
+      {portalTab === 'profile' && (
+        <>
+          <Card title="Personal Information & Consent">
+            <PortalProfileForm
+              key={`${profile.id}-${profile.customerPreferences?.marketingOptIn}`}
+              profile={profile}
+              branches={branches}
+              updateProfile={updateProfile}
+            />
+          </Card>
+
+          <Card
+            title="My Saved Addresses"
         headerAction={
           <Button
             size="sm"
@@ -498,6 +556,8 @@ export default function CustomerPortalProfilePage() {
           </div>
         )}
       </Card>
+        </>
+      )}
 
       <Modal
         isOpen={addrModalOpen}
