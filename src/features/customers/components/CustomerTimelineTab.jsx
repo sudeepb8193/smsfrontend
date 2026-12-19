@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Ban,
+  CalendarClock,
   ChevronRight,
   Clock,
   CreditCard,
@@ -12,6 +13,7 @@ import {
   Package,
   RotateCcw,
   Tag,
+  UserPlus,
 } from 'lucide-react';
 import Card from '../../../components/shared/Card';
 import Button from '../../../components/shared/Button';
@@ -68,6 +70,10 @@ function eventIcon(eventType) {
       return Tag;
     case 'profile_merged':
       return GitMerge;
+    case 'lead_converted':
+      return UserPlus;
+    case 'lead_followup':
+      return CalendarClock;
     default:
       return Clock;
   }

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   BadgeCheck,
   Edit,
+  ExternalLink,
   GitMerge,
   Lock,
   Mail,
@@ -18,6 +19,7 @@ import {
   Tag,
   Trash2,
   UserCheck,
+  UserPlus,
   X,
 } from 'lucide-react';
 import Card from '../../../components/shared/Card';
@@ -894,6 +896,44 @@ export default function CustomerDetailsPage() {
                   {new Date(customer.createdAt).toLocaleDateString()}
                 </dd>
               </div>
+              {customer.leadOrigin && (
+                <div
+                  data-testid="customer-lead-origin"
+                  className="pt-3 mt-2 border-t border-[var(--border-color)] space-y-1.5"
+                >
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-emerald-500 flex items-center gap-1.5">
+                    <UserPlus className="w-3.5 h-3.5" />
+                    Converted from Lead
+                  </dt>
+                  <dd className="text-xs text-[var(--text-primary)] space-y-1">
+                    <p>
+                      Source:{' '}
+                      <span className="font-semibold capitalize">
+                        {String(customer.leadOrigin.leadSource || '').replace(
+                          '_',
+                          ' ',
+                        )}
+                      </span>
+                      {customer.leadOrigin.sourceDetail
+                        ? ` (${customer.leadOrigin.sourceDetail})`
+                        : ''}
+                    </p>
+                    {customer.leadOrigin.interestedService?.name && (
+                      <p className="text-[var(--text-muted)]">
+                        Initial interest:{' '}
+                        {customer.leadOrigin.interestedService.name}
+                      </p>
+                    )}
+                    <Link
+                      to={`/leads/${customer.leadOrigin.leadId}`}
+                      className="inline-flex items-center gap-1 text-primary-500 font-semibold hover:underline"
+                    >
+                      View Original Lead
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  </dd>
+                </div>
+              )}
             </dl>
 
             {perms.canEditProfile && (
