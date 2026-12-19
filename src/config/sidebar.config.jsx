@@ -14,6 +14,7 @@ import {
   CalendarRange,
   Sparkles,
   Armchair,
+  UserPlus,
 } from 'lucide-react';
 
 export const SIDEBAR_MODULE_CONFIG = [
@@ -97,6 +98,21 @@ export const SIDEBAR_MODULE_CONFIG = [
     allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'MARKETING_MANAGER'],
     requiredPermission: 'customer_crm.segments_view',
     path: '/customers/segments',
+  },
+  // Lead Management (Module 17)
+  {
+    id: 'leads',
+    label: 'Lead Management',
+    icon: UserPlus,
+    allowedRoles: [
+      'SUPER_ADMIN',
+      'OWNER',
+      'BRANCH_MANAGER',
+      'FRONT_DESK',
+      'MARKETING_MANAGER',
+    ],
+    requiredPermission: 'leads.view',
+    path: '/leads',
   },
   // Staff Scheduling Management (Module 07)
   {
@@ -237,7 +253,7 @@ export const getAuthorizedNavModules = (userRole = 'SUPER_ADMIN', allUserRoles =
   // Platform Super Admin (SaaS Owner) oversees platform administration ONLY
   // Strictly isolated from salon tenant operations (branches, staff, scheduling, attendance, leave)
   if (isSuperAdmin) {
-    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles', 'resources', 'customers'];
+    const superAdminPlatformModules = ['dashboard', 'users', 'organisations', 'super-admin-roles', 'resources', 'customers', 'leads'];
     return SIDEBAR_MODULE_CONFIG.filter((m) => superAdminPlatformModules.includes(m.id));
   }
 

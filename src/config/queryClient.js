@@ -393,6 +393,80 @@ export const queryKeys = {
       orgId || 'no-org',
     ],
   },
+  leads: {
+    all: ['leads'],
+    dashboard: (orgId, branchId) => [
+      ...queryKeys.leads.all,
+      'dashboard',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+    ],
+    list: (orgId, params) => [
+      ...queryKeys.leads.all,
+      'list',
+      orgId || 'no-org',
+      params || {},
+    ],
+    kanban: (orgId, params) => [
+      ...queryKeys.leads.all,
+      'kanban',
+      orgId || 'no-org',
+      params || {},
+    ],
+    myLeads: (orgId, params) => [
+      ...queryKeys.leads.all,
+      'myLeads',
+      orgId || 'no-org',
+      params || {},
+    ],
+    dueFollowUps: (orgId, params) => [
+      ...queryKeys.leads.all,
+      'dueFollowUps',
+      orgId || 'no-org',
+      params || {},
+    ],
+    detail: (orgId, id) => [
+      ...queryKeys.leads.all,
+      'detail',
+      orgId || 'no-org',
+      id,
+    ],
+    assignments: (orgId, id) => [
+      ...queryKeys.leads.all,
+      'assignments',
+      orgId || 'no-org',
+      id,
+    ],
+    followUps: (orgId, id) => [
+      ...queryKeys.leads.all,
+      'followUps',
+      orgId || 'no-org',
+      id,
+    ],
+    conversionPreview: (orgId, id) => [
+      ...queryKeys.leads.all,
+      'conversionPreview',
+      orgId || 'no-org',
+      id,
+    ],
+    customerMatch: (orgId, params) => [
+      ...queryKeys.leads.all,
+      'customerMatch',
+      orgId || 'no-org',
+      params || {},
+    ],
+    settings: (orgId) => [
+      ...queryKeys.leads.all,
+      'settings',
+      orgId || 'no-org',
+    ],
+    lookups: (orgId, branchId) => [
+      ...queryKeys.leads.all,
+      'lookups',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+    ],
+  },
 };
 
 /**
