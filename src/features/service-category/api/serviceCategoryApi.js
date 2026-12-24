@@ -8,17 +8,49 @@ export const fetchCategoryTree = async ({
   organizationId,
   branchId,
   includeInactive = true,
+  status = 'all',
   search = '',
+  page = 1,
+  limit = 10,
 } = {}) => {
   const query = new URLSearchParams();
   if (branchId) query.append('branchId', branchId);
   if (includeInactive) query.append('includeInactive', 'true');
+  if (status && status !== 'all') query.append('status', status);
   if (search?.trim()) query.append('search', search.trim());
   if (organizationId) query.append('organizationId', organizationId);
+  query.append('page', String(page));
+  query.append('limit', String(limit));
 
   const endpoint = `/service-categories/tree?${query.toString()}`;
   const res = await apiClient.request(endpoint);
-  return res.data || res;
+  const payload = res.data || res;
+
+  if (Array.isArray(payload)) {
+    return {
+      items: payload,
+      meta: {
+        total: payload.length,
+        page: 1,
+        limit: payload.length || limit,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    };
+  }
+
+  return {
+    items: Array.isArray(payload?.items) ? payload.items : [],
+    meta: payload?.meta || {
+      total: Array.isArray(payload?.items) ? payload.items.length : 0,
+      page,
+      limit,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPreviousPage: page > 1,
+    },
+  };
 };
 
 export const fetchCategoryById = async (id, { organizationId } = {}) => {

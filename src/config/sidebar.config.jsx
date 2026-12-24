@@ -1,9 +1,7 @@
 import {
   LayoutDashboard,
   Building2,
-  Shield,
   ShieldCheck,
-  BookOpen,
   UserCheck,
   Store,
   Users,
@@ -72,6 +70,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'ACCOUNTANT', 'FRONT_DESK'],
     requiredPermission: 'staff.view',
     path: '/staff',
+  },
+  // Appointment Management (Module 18)
+  {
+    id: 'appointments',
+    label: 'Appointments',
+    icon: CalendarCheck,
+    allowedRoles: ['OWNER', 'BRANCH_MANAGER', 'FRONT_DESK'],
+    requiredPermission: 'appointments.view',
+    path: '/appointments',
   },
   // Customer Management (Module 15)
   {
@@ -177,6 +184,15 @@ export const SIDEBAR_MODULE_CONFIG = [
     requiredPermission: 'resource.view',
     path: '/resources',
   },
+  // Customer Portal Appointments (Module 18)
+  {
+    id: 'customer-portal-appointments',
+    label: 'My Appointments',
+    icon: CalendarCheck,
+    allowedRoles: ['CUSTOMER'],
+    requiredPermission: 'appointments.view',
+    path: '/portal/appointments',
+  },
   // Customer Portal Service Packages (Module 12)
   {
     id: 'customer-portal-packages',
@@ -205,6 +221,14 @@ export const SIDEBAR_MODULE_CONFIG = [
     path: '/services/categories',
   },
   // Service Staff dedicated navigation modules
+  {
+    id: 'my-appointments',
+    label: 'My Appointments',
+    icon: CalendarCheck,
+    allowedRoles: ['SERVICE_STAFF', 'STAFF'],
+    requiredPermission: 'appointments.view',
+    path: '/appointments/my',
+  },
   {
     id: 'my-profile',
     label: 'My Profile',

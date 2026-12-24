@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search, X, Check } from 'lucide-react';
 import Badge from './Badge';
 
@@ -22,6 +22,10 @@ export const CustomSelector = ({
   className = '',
   size = 'normal', // 'normal' | 'sm'
   menuClassName = '',
+  onSearchChange,
+  disableClientFilter = false,
+  isLoading = false,
+  hideMultiTags = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [openUpwards, setOpenUpwards] = useState(false);
@@ -67,7 +71,8 @@ export const CustomSelector = ({
     setIsOpen(!isOpen);
   };
 
-  const selectorId = id || name || `selector-${Math.random().toString(36).substr(2, 9)}`;
+  const generatedId = useId();
+  const selectorId = id || name || `selector-${generatedId}`;
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -92,12 +97,14 @@ export const CustomSelector = ({
 
   // Filtered options based on search query
   const filteredOptions = useMemo(() => {
-    if (!searchQuery.trim()) return options;
+    if (disableClientFilter || !searchQuery.trim()) return options;
     return options.filter((opt) => {
       const lbl = typeof opt === 'object' ? opt.label : String(opt);
-      return lbl.toLowerCase().includes(searchQuery.toLowerCase());
+      const sub = typeof opt === 'object' && opt.sublabel ? String(opt.sublabel) : '';
+      const q = searchQuery.toLowerCase();
+      return lbl.toLowerCase().includes(q) || sub.toLowerCase().includes(q);
     });
-  }, [options, searchQuery]);
+  }, [options, searchQuery, disableClientFilter]);
 
   // Selected option lookup
   const isSelected = (val) => {
@@ -172,7 +179,11 @@ export const CustomSelector = ({
         }`}
       >
         <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-          {isMulti && Array.isArray(value) && value.length > 0 ? (
+          {isMulti && Array.isArray(value) && value.length > 0 && hideMultiTags ? (
+            <span className="text-[var(--text-primary)] font-medium truncate">
+              {value.length} selected — search or click to manage
+            </span>
+          ) : isMulti && Array.isArray(value) && value.length > 0 ? (
             value.map((val) => {
               const item = options.find((opt) => (typeof opt === 'object' ? opt.value === val : opt === val));
               const itemLabel = item ? (typeof item === 'object' ? item.label : item) : val;
@@ -226,7 +237,11 @@ export const CustomSelector = ({
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setSearchQuery(nextVal);
+                  onSearchChange?.(nextVal);
+                }}
                 placeholder={searchPlaceholder}
                 className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                 autoFocus
@@ -235,14 +250,19 @@ export const CustomSelector = ({
           )}
 
           {/* Options List */}
-          <div ref={listRef} className="overflow-y-auto p-1.5 space-y-0.5 max-h-48">
-            {filteredOptions.length === 0 ? (
+          <div ref={listRef} className="overflow-y-auto p-1.5 space-y-0.5 max-h-56">
+            {isLoading && filteredOptions.length === 0 ? (
+              <div className="p-3 text-center text-xs text-[var(--text-muted)]">Searching...</div>
+            ) : filteredOptions.length === 0 ? (
               <div className="p-3 text-center text-xs text-[var(--text-muted)]">No options found</div>
             ) : (
               filteredOptions.map((opt) => {
                 const optVal = typeof opt === 'object' ? opt.value : opt;
                 const optLbl = typeof opt === 'object' ? opt.label : opt;
+                const optSublabel = typeof opt === 'object' ? opt.sublabel : null;
                 const optBadge = typeof opt === 'object' ? opt.badge : null;
+                const optBadgeVariant =
+                  (typeof opt === 'object' && opt.badgeVariant) || 'neutral';
                 const selected = isSelected(optVal);
 
                 return (
@@ -251,27 +271,38 @@ export const CustomSelector = ({
                     type="button"
                     data-selected={selected}
                     onClick={() => handleSelectOption(optVal)}
-                    className={`w-full text-left ${isSmall ? 'px-2 py-1.5 text-xs' : 'px-3 py-2 text-xs'} rounded-lg flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
+                    className={`w-full text-left ${isSmall ? 'px-2 py-1.5 text-xs' : 'px-3 py-2 text-xs'} rounded-lg flex items-center justify-between gap-2 transition-all cursor-pointer ${
                       selected
                         ? 'bg-primary-500/15 text-primary-500 font-bold'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] font-medium'
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 truncate">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       {isMulti && (
                         <div
-                          className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                          className={`w-4 h-4 rounded border shrink-0 flex items-center justify-center transition-all ${
                             selected ? 'bg-primary-500 border-primary-500 text-white' : 'border-[var(--border-color)] bg-transparent'
                           }`}
                         >
                           {selected && <Check size={12} />}
                         </div>
                       )}
-                      <span className="truncate">{optLbl}</span>
+                      <div className="min-w-0 flex-1">
+                        <span className="block truncate">{optLbl}</span>
+                        {optSublabel && (
+                          <span className="block text-[11px] font-normal text-[var(--text-muted)] truncate">
+                            {optSublabel}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      {optBadge && <Badge variant="neutral" size="small">{optBadge}</Badge>}
+                      {optBadge && (
+                        <Badge variant={optBadgeVariant} size="small">
+                          {optBadge}
+                        </Badge>
+                      )}
                       {!isMulti && selected && <Check size={isSmall ? 14 : 16} className="text-primary-500 flex-shrink-0" />}
                     </div>
                   </button>

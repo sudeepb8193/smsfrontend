@@ -105,14 +105,18 @@ export const CategoryHierarchyTab = ({
 
     if (sourceIndex === -1 || targetIndex === -1) return;
 
+    // Preserve global displayOrder slots across paginated views
+    const existingOrders = items.map((c) => Number(c.displayOrder) || 0);
+    const sortedSlots = [...existingOrders].sort((a, b) => a - b);
+    const hasUniqueSlots = new Set(sortedSlots).size === sortedSlots.length;
+
     // Splice and reorder
     const [moved] = items.splice(sourceIndex, 1);
     items.splice(targetIndex, 0, moved);
 
-    // Update display orders sequentially
     const reorderedPayload = items.map((cat, idx) => ({
       id: cat.id,
-      displayOrder: idx + 1,
+      displayOrder: hasUniqueSlots ? sortedSlots[idx] : idx + 1,
     }));
 
     try {
