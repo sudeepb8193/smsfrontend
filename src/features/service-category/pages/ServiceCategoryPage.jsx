@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   FolderTree,
   Plus,
@@ -19,6 +19,7 @@ import { Badge } from '../../../components/shared/Badge';
 import { SearchInput } from '../../../components/shared/SearchInput';
 import { Skeleton } from '../../../components/shared/Skeleton';
 import { EmptyState } from '../../../components/shared/EmptyState';
+import { Pagination } from '../../../components/shared/Pagination';
 import { ViewToggle } from '../../../components/shared/ViewToggle';
 import { HasPermission } from '../../../components/shared/HasPermission';
 import { CategoryHierarchyTab } from '../components/CategoryHierarchyTab';
@@ -27,7 +28,7 @@ import { BranchAvailabilityTab } from '../components/BranchAvailabilityTab';
 import { PortalAppearanceTab } from '../components/PortalAppearanceTab';
 import { CategoryFormModal } from '../components/CategoryFormModal';
 import { CategoryServicesModal } from '../components/CategoryServicesModal';
-import { useCategoryTree } from '../hooks/useServiceCategories';
+import { useCategoryTree, useServiceCategories } from '../hooks/useServiceCategories';
 import { useBranch } from '../../branch/context/BranchContext';
 import { useOrganisation } from '../../organisation/context/OrganisationContext';
 import { useAuth } from '../../../hooks/useAuth';
@@ -45,7 +46,10 @@ export const ServiceCategoryPage = () => {
 
   const [activeTab, setActiveTab] = useState('hierarchy');
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'active' | 'inactive'
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [viewMode, setViewMode] = useState(() => localStorage.getItem('sms_service_categories_view_mode') || 'list');
 
   // Modal control states
@@ -55,9 +59,26 @@ export const ServiceCategoryPage = () => {
   const [mediaTargetCategory, setMediaTargetCategory] = useState(null);
   const [servicesModalCategory, setServicesModalCategory] = useState(null);
 
-  // TanStack Query for Category Tree
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  const [prevScope, setPrevScope] = useState({ effectiveOrgId, activeBranchId });
+  if (
+    prevScope.effectiveOrgId !== effectiveOrgId ||
+    prevScope.activeBranchId !== activeBranchId
+  ) {
+    setPrevScope({ effectiveOrgId, activeBranchId });
+    setPage(1);
+  }
+
+  // Paginated TanStack Query for Category Tree (default 10 items per page, backend filters)
   const {
-    data: categories = [],
+    data: treeResponse,
     isLoading,
     isError,
     error,
@@ -67,31 +88,46 @@ export const ServiceCategoryPage = () => {
     organizationId: effectiveOrgId,
     branchId: activeBranchId,
     includeInactive: true,
-    search: searchTerm,
+    status: statusFilter,
+    search: debouncedSearch,
+    page,
+    limit,
     enabled: Boolean(effectiveOrgId),
   });
 
-  // Filtered categories based on status chip
-  const filteredCategories = useMemo(() => {
-    if (statusFilter === 'all') return categories;
-    return categories.filter((cat) => {
-      if (statusFilter === 'active') return cat.status === 'active';
-      if (statusFilter === 'inactive') return cat.status === 'inactive';
-      return true;
-    });
-  }, [categories, statusFilter]);
+  // Full list query for Portal Appearance & Parent Category picker selectors
+  const { data: allCategories = [] } = useServiceCategories({
+    organizationId: effectiveOrgId,
+    branchId: activeBranchId,
+    includeInactive: true,
+    limit: 100,
+    enabled: Boolean(effectiveOrgId) && (activeTab === 'portal-appearance' || isFormModalOpen),
+  });
 
-  // Top-level categories for subcategory parent picker
+  const categories = useMemo(() => treeResponse?.items ?? [], [treeResponse?.items]);
+  const meta = treeResponse?.meta || {
+    total: categories.length,
+    page,
+    limit,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  };
+
+  const filteredCategories = categories;
+
+  // Top-level categories for subcategory parent picker & badge
   const topLevelCategories = useMemo(() => {
-    return categories.filter((c) => !c.parentCategoryId);
-  }, [categories]);
+    const source = allCategories.length > 0 ? allCategories : categories;
+    return source.filter((c) => !c.parentCategoryId);
+  }, [allCategories, categories]);
 
   const tabs = [
     {
       id: 'hierarchy',
       label: 'Category Hierarchy',
       icon: FolderTree,
-      badge: topLevelCategories.length,
+      badge: meta.total ?? topLevelCategories.length,
     },
     {
       id: 'branch-availability',
@@ -201,7 +237,10 @@ export const ServiceCategoryPage = () => {
                 <button
                   key={st}
                   type="button"
-                  onClick={() => setStatusFilter(st)}
+                  onClick={() => {
+                    setStatusFilter(st);
+                    setPage(1);
+                  }}
                   className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition cursor-pointer ${
                     statusFilter === st
                       ? 'bg-primary-500/15 text-primary-600 dark:text-primary-400 border border-primary-500/30'
@@ -312,10 +351,28 @@ export const ServiceCategoryPage = () => {
         </div>
       )}
 
+      {/* Backend Pagination Controls */}
+      {activeTab !== 'portal-appearance' && meta.total > 0 && !isLoading && (
+        <div className="pt-2">
+          <Pagination
+            currentPage={page}
+            totalPages={meta.totalPages || 1}
+            totalItems={meta.total}
+            pageSize={limit}
+            onPageChange={(nextPage) => setPage(nextPage)}
+            onPageSizeChange={(nextLimit) => {
+              setLimit(nextLimit);
+              setPage(1);
+            }}
+            pageSizeOptions={[10, 25, 50, 100]}
+          />
+        </div>
+      )}
+
       {/* Tab 3: Portal Appearance */}
       {activeTab === 'portal-appearance' && (
         <PortalAppearanceTab
-          categories={categories}
+          categories={allCategories.length > 0 ? allCategories : categories}
           organizationId={effectiveOrgId}
           selectedCategory={mediaTargetCategory}
         />

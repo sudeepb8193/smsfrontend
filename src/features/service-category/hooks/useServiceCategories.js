@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   fetchCategoryTree,
   fetchCategoryById,
@@ -19,27 +24,70 @@ export const useCategoryTree = ({
   organizationId,
   branchId,
   includeInactive = true,
+  status = 'all',
   search = '',
+  page = 1,
+  limit = 10,
   enabled = true,
 } = {}) => {
   return useQuery({
     queryKey: queryKeys.serviceCategories.tree(organizationId, branchId, {
       includeInactive,
+      status,
       search,
+      page,
+      limit,
     }),
     queryFn: () =>
       fetchCategoryTree({
         organizationId,
         branchId,
         includeInactive,
+        status,
         search,
+        page,
+        limit,
       }),
+    enabled: Boolean(enabled),
+    staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
+  });
+};
+
+export const useServiceCategories = ({
+  organizationId,
+  branchId,
+  includeInactive = true,
+  status = 'all',
+  search = '',
+  limit = 100,
+  enabled = true,
+} = {}) => {
+  return useQuery({
+    queryKey: queryKeys.serviceCategories.tree(organizationId, branchId, {
+      includeInactive,
+      status,
+      search,
+      page: 1,
+      limit,
+      mode: 'flat-array',
+    }),
+    queryFn: async () => {
+      const res = await fetchCategoryTree({
+        organizationId,
+        branchId,
+        includeInactive,
+        status,
+        search,
+        page: 1,
+        limit,
+      });
+      return res.items || [];
+    },
     enabled: Boolean(enabled),
     staleTime: 60 * 1000,
   });
 };
-
-export const useServiceCategories = useCategoryTree;
 
 export const useCategory = (id, { organizationId, enabled = true } = {}) => {
   return useQuery({

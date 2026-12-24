@@ -467,6 +467,86 @@ export const queryKeys = {
       branchId || 'all-branches',
     ],
   },
+  appointments: {
+    all: ['appointments'],
+    summary: (orgId, branchId) => [
+      ...queryKeys.appointments.all,
+      'summary',
+      orgId || 'no-org',
+      branchId || 'all-branches',
+    ],
+    lists: () => [...queryKeys.appointments.all, 'list'],
+    list: (orgId, params) => [
+      ...queryKeys.appointments.lists(),
+      orgId || 'no-org',
+      params || {},
+    ],
+    my: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'my',
+      orgId || 'no-org',
+      params || {},
+    ],
+    detail: (orgId, id) => [
+      ...queryKeys.appointments.all,
+      'detail',
+      orgId || 'no-org',
+      id,
+    ],
+    policies: (orgId, branchId) => [
+      ...queryKeys.appointments.all,
+      'policies',
+      orgId || 'no-org',
+      branchId || 'org-default',
+    ],
+    contextCustomers: (orgId, search) => [
+      ...queryKeys.appointments.all,
+      'contextCustomers',
+      orgId || 'no-org',
+      search || '',
+    ],
+    contextServices: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'contextServices',
+      orgId || 'no-org',
+      params || {},
+    ],
+    contextStaff: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'contextStaff',
+      orgId || 'no-org',
+      params || {},
+    ],
+    contextAddons: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'contextAddons',
+      orgId || 'no-org',
+      params || {},
+    ],
+    contextResources: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'contextResources',
+      orgId || 'no-org',
+      params || {},
+    ],
+    portalList: (orgId, params) => [
+      ...queryKeys.appointments.all,
+      'portalList',
+      orgId || 'no-org',
+      params || {},
+    ],
+    portalDetail: (orgId, id) => [
+      ...queryKeys.appointments.all,
+      'portalDetail',
+      orgId || 'no-org',
+      id,
+    ],
+    portalBranches: (orgId) => [
+      ...queryKeys.appointments.all,
+      'portalBranches',
+      orgId || 'no-org',
+    ],
+  },
 };
 
 /**
